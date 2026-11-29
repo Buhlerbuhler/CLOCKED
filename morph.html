@@ -174,13 +174,24 @@ const catalog = [
       "shop", "load", "fall", "proof", "mark", "case", "time", "turn"] },
   { id: "expert-05", name: "Puzzle 5", level: "Expert",
     answer: ["rain", "fall", "bow", "back", "out", "string", "man",
-      "stop", "track", "side", "look", "er", "s", "kind", "hood"] }
+      "stop", "track", "side", "look", "er", "s", "kind", "hood"] },
+  { id: "weekly-2026-11-30-1", name: "First Steps", level: "Easy",
+    answer: ["mis", "take", "lead", "off", "out", "er", "ing"] },
+  { id: "weekly-2026-11-30-2", name: "Second Look", level: "Easy",
+    answer: ["pre", "heat", "view", "er", "ing", "point", "finder"] },
+  { id: "weekly-2026-11-30-3", name: "Crossroads", level: "Medium",
+    answer: ["tooth", "brush", "pick", "wood", "work", "pocket", "up", "land", "pecker", "bench", "shop", "book", "knife", "scale", "town"] },
+  { id: "weekly-2026-11-30-4", name: "Changing Lanes", level: "Medium",
+    answer: ["sea", "shell", "horse", "fish", "work", "fly", "power", "hook", "pond", "day", "force", "trap", "wheel", "house", "boat"] },
+  { id: "weekly-2026-11-30-5", name: "The Long Way", level: "Challenging",
+    answer: ["counter", "sign", "check", "post", "board", "mark", "point", "graduate", "script", "walk", "room", "down", "up", "less", "er"] }
 ];
 // Add Monday packs in release order with the Winnipeg offset for each date.
 // Puzzle IDs keep assignment links stable.
 const weeklyPacks = [
   { opens: "2026-11-16T00:00:00-06:00", ids: ["book-words", "play-and-read", "sunshine", "snow-day", "up-and-over"] },
-  { opens: "2026-11-23T00:00:00-06:00", ids: ["pack-and-lock", "connect-and-agree", "supermarket", "below-the-surface", "forecast"] }
+  { opens: "2026-11-23T00:00:00-06:00", ids: ["pack-and-lock", "connect-and-agree", "supermarket", "below-the-surface", "forecast"] },
+  { opens: "2026-11-30T00:00:00-06:00", ids: ["weekly-2026-11-30-1", "weekly-2026-11-30-2", "weekly-2026-11-30-3", "weekly-2026-11-30-4", "weekly-2026-11-30-5"] }
 ];
 const page = new URL(window.location.href);
 const now = Date.now();

@@ -72,7 +72,7 @@
   }
 }
 
-@media (max-width: 340px) {
+@media (max-width: 430px) {
   .math-header__tabs {
     flex-wrap: wrap;
   }

@@ -184,14 +184,25 @@ const catalog = [
   { id: "weekly-2026-11-30-4", name: "Changing Lanes", level: "Medium",
     answer: ["sea", "shell", "horse", "fish", "work", "fly", "power", "hook", "pond", "day", "force", "trap", "wheel", "house", "boat"] },
   { id: "weekly-2026-11-30-5", name: "The Long Way", level: "Challenging",
-    answer: ["counter", "sign", "check", "post", "board", "mark", "point", "graduate", "script", "walk", "room", "down", "up", "less", "er"] }
+    answer: ["counter", "sign", "check", "post", "board", "mark", "point", "graduate", "script", "walk", "room", "down", "up", "less", "er"] },
+  { id: "weekly-2026-12-07-1", name: "Open Door", level: "Easy",
+    answer: ["re", "tell", "build", "er", "ing", "s", "ing"] },
+  { id: "weekly-2026-12-07-2", name: "New Angle", level: "Easy",
+    answer: ["dis", "like", "arm", "ly", "ness", "ed", "ing"] },
+  { id: "weekly-2026-12-07-3", name: "One Step Further", level: "Medium",
+    answer: ["fire", "fly", "wood", "trap", "wheel", "land", "work", "door", "line", "chair", "base", "mark", "slide", "shop", "load"] },
+  { id: "weekly-2026-12-07-4", name: "Turn the Corner", level: "Medium",
+    answer: ["black", "bird", "board", "house", "cage", "walk", "room", "boat", "work", "s", "y", "way", "out", "mate", "ful"] },
+  { id: "weekly-2026-12-07-5", name: "The Switchback", level: "Challenging",
+    answer: ["under", "line", "stand", "up", "man", "off", "point", "hill", "stream", "kind", "hood", "set", "load", "less", "er"] }
 ];
 // Add Monday packs in release order with the Winnipeg offset for each date.
 // Puzzle IDs keep assignment links stable.
 const weeklyPacks = [
   { opens: "2026-11-16T00:00:00-06:00", ids: ["book-words", "play-and-read", "sunshine", "snow-day", "up-and-over"] },
   { opens: "2026-11-23T00:00:00-06:00", ids: ["pack-and-lock", "connect-and-agree", "supermarket", "below-the-surface", "forecast"] },
-  { opens: "2026-11-30T00:00:00-06:00", ids: ["weekly-2026-11-30-1", "weekly-2026-11-30-2", "weekly-2026-11-30-3", "weekly-2026-11-30-4", "weekly-2026-11-30-5"] }
+  { opens: "2026-11-30T00:00:00-06:00", ids: ["weekly-2026-11-30-1", "weekly-2026-11-30-2", "weekly-2026-11-30-3", "weekly-2026-11-30-4", "weekly-2026-11-30-5"] },
+  { opens: "2026-12-07T00:00:00-06:00", ids: ["weekly-2026-12-07-1", "weekly-2026-12-07-2", "weekly-2026-12-07-3", "weekly-2026-12-07-4", "weekly-2026-12-07-5"] }
 ];
 const page = new URL(window.location.href);
 const now = Date.now();

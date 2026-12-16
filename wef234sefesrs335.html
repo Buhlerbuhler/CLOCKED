@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mini Documentaries | CLOCKED</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --yellow: #fed500;
+      --ink: #171715;
+      --muted: #625f52;
+      --paper: #fffdf5;
+      --line: #dad5c3;
+      font-family: "Arial", sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; min-height: 100vh; }
+    button, input { font: inherit; }
+    a { color: inherit; }
+    :focus-visible { outline: 3px solid #2251ab; outline-offset: 4px; }
+
+    .site-header {
+      background: var(--yellow);
+      border-bottom: 2px solid var(--ink);
+    }
+
+    .header-inner, main {
+      width: min(100% - 2.5rem, 68rem);
+      margin-inline: auto;
+    }
+
+    .header-inner {
+      display: flex;
+      min-height: 4.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .2rem;
+      color: var(--ink);
+      text-decoration: none;
+      line-height: 1;
+    }
+
+    .brand strong { font-size: 1.3rem; font-weight: 900; letter-spacing: -.055em; }
+    .brand span { border-top: 2px solid; width: 100%; padding-top: .27rem; font-size: .72rem; }
+
+    main { padding-block: clamp(2rem, 9vh, 6rem) 3.5rem; }
+    h1, h2, p { margin: 0; }
+    h1, #gallery-title {
+      font-size: clamp(2.2rem, 7vw, 5.25rem);
+      font-weight: 900;
+      letter-spacing: -.065em;
+      line-height: .96;
+      text-wrap: balance;
+    }
+
+    .gate {
+      width: min(100%, 32rem);
+      margin-inline: auto;
+      padding: clamp(1.5rem, 5vw, 2.75rem);
+      background: #fff;
+      border: 2px solid var(--ink);
+      box-shadow: .42rem .42rem 0 var(--ink);
+    }
+
+    .gate h1 { font-size: clamp(2.45rem, 7.5vw, 4.05rem); }
+    .instructions, .empty { color: var(--muted); line-height: 1.5; }
+    .instructions { margin: .85rem 0 1.5rem; }
+    label { display: block; margin-bottom: .45rem; font-weight: 750; }
+    input, button { min-height: 2.9rem; border: 2px solid var(--ink); border-radius: 0; }
+    input { width: 100%; padding: .6rem .75rem; background: var(--paper); color: inherit; }
+    button { padding: .55rem 1rem; background: var(--yellow); color: var(--ink); font-weight: 750; cursor: pointer; }
+    button:hover { background: #ffe461; }
+    .unlock { margin-top: .85rem; width: 100%; }
+    .secondary { background: transparent; }
+    .error { margin-top: .65rem; color: #a12222; font-weight: 700; }
+    .error:empty { margin: 0; }
+    .empty { margin-top: 1.1rem; }
+
+    .films {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+      gap: 1.1rem;
+      margin-top: 2rem;
+    }
+    .film {
+      display: flex;
+      min-width: 0;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .65rem;
+      padding: 1.3rem;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-top: .45rem solid var(--yellow);
+    }
+    .film h3 { margin: 0; font-size: 1.35rem; line-height: 1.15; overflow-wrap: anywhere; }
+    .film p { color: var(--muted); line-height: 1.45; overflow-wrap: anywhere; }
+    .film a, .film button { margin-top: .35rem; }
+    .film a, .direct-link { font-weight: 750; text-underline-offset: .22em; }
+    dialog {
+      width: min(56rem, 100% - 2rem);
+      max-height: calc(100% - 2rem);
+      padding: clamp(.9rem, 3vw, 1.6rem);
+      border: 2px solid var(--ink);
+      background: #fff;
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgb(22 20 13 / .8); }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .screen { display: grid; place-items: center; background: #151515; aspect-ratio: 16 / 9; }
+    .screen iframe, .screen video { display: block; width: 100%; height: 100%; border: 0; }
+    .direct-link { display: inline-block; margin-top: .8rem; }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="https://clock-ed.ca/" aria-label="CLOCKED home">
+        <strong>CLOCKED</strong>
+        <span>classtools</span>
+      </a>
+      <button class="secondary" id="lock" type="button" hidden>Lock page</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="gate" id="gate" aria-labelledby="page-title">
+      <h1 id="page-title">Mini Documentaries</h1>
+      <p class="instructions">Enter your class password to watch the films.</p>
+      <form id="unlock-form">
+        <label for="password">Class password</label>
+        <input id="password" type="password" required autocomplete="off" autocapitalize="none"
+               spellcheck="false" aria-describedby="password-error">
+        <p class="error" id="password-error" role="alert"></p>
+        <button class="unlock" type="submit">Unlock screening room</button>
+      </form>
+    </section>
+
+    <section id="gallery" aria-labelledby="gallery-title" hidden>
+      <h2 id="gallery-title" tabindex="-1">Mini Documentaries</h2>
+      <p class="empty" id="empty-gallery">The films will appear here once they’re ready to watch.</p>
+      <div class="films" id="films" hidden></div>
+    </section>
+  </main>
+
+  <dialog id="player" aria-labelledby="film-title">
+    <div class="dialog-header">
+      <h2 id="film-title"></h2>
+      <button class="secondary" id="close-player" type="button" autofocus>Close</button>
+    </div>
+    <div class="screen" id="screen"></div>
+    <a class="direct-link" id="direct-link" target="_blank" rel="noopener noreferrer">Open video in a new tab</a>
+  </dialog>
+
+  <script>
+    // The gallery URLs are encrypted so they are absent from the public source.
+    const GALLERY = {
+      salt: 'DSnNGmSCHlMSpNOnnr2Pnw==',
+      iv: 'XMQaSPTzjEBp9+9L',
+      data: 'SX7Y2FuBgFPMHaEqVujiBhrBOe+CAhu7+nmNt37kd0mCLTOvFDdgD1W9FMOzjJtafOMYUpnfCIF82rCReyR/Ghtc9UYBWtqCMHfXDIO/ZJCNSEhwRTavwENTxHe2vgsqv7vf7jct9uecEeZlLerJd3z586DcVJmy4+9M2kH6C1cVE7dE9b3tks8ha1OfkACb0XMSF36Ajw38UVocBA9NSL5JYGU2Q+hgYDF1oIfwBrDsYnUwJFfYROdA3Nv8Izp9dezFssJCG9Ldbtz2DGLZD7eTSxLAfgH90MLSZfN7SAf10QEUMjldrf9jp8Oxi5oPGyUDbrd9HrR0W+dHPOyhtpFctiNmHP8dqomLxEI=',
+      iterations: 600000,
+    };
+
+    const gate = document.getElementById('gate');
+    const gallery = document.getElementById('gallery');
+    const form = document.getElementById('unlock-form');
+    const password = document.getElementById('password');
+    const error = document.getElementById('password-error');
+    const lock = document.getElementById('lock');
+    const films = document.getElementById('films');
+    const empty = document.getElementById('empty-gallery');
+    const player = document.getElementById('player');
+    const screen = document.getElementById('screen');
+    const directLink = document.getElementById('direct-link');
+
+    function getVideoSource(link) {
+      let url;
+      try {
+        url = new URL(link);
+      } catch {
+        return null;
+      }
+      if (url.protocol !== 'https:') return null;
+
+      const youtubeId = getYouTubeId(url);
+      if (youtubeId) {
+        return {
+          link: url.href,
+          type: 'youtube',
+          src: 'https://www.youtube-nocookie.com/embed/' + youtubeId,
+        };
+      }
+
+      if (url.hostname === 'drive.google.com') {
+        const id = url.pathname.match(/^\/file\/d\/([\w-]+)/)?.[1] || url.searchParams.get('id');
+        if (id && /^[\w-]+$/.test(id)) {
+          const preview = new URL('https://drive.google.com/file/d/' + id + '/preview');
+          if (url.searchParams.has('resourcekey')) {
+            preview.searchParams.set('resourcekey', url.searchParams.get('resourcekey'));
+          }
+          return { link: url.href, type: 'drive', src: preview.href };
+        }
+      }
+      if (/\.mp4$/i.test(url.pathname)) {
+        return { link: url.href, type: 'mp4', src: url.href };
+      }
+      return { link: url.href, type: 'link' };
+    }
+
+    function getYouTubeId(url) {
+      let id;
+      if (url.hostname === 'youtu.be') {
+        id = url.pathname.split('/')[1];
+      } else if (['www.youtube.com', 'youtube.com', 'm.youtube.com'].includes(url.hostname)) {
+        id = url.pathname === '/watch'
+          ? url.searchParams.get('v')
+          : url.pathname.match(/^\/(?:embed|shorts)\/([^/]+)\/?$/)?.[1];
+      }
+      return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+    }
+
+    function playFilm(title, source) {
+      document.getElementById('film-title').textContent = title;
+      directLink.href = source.link;
+      if (source.type === 'drive' || source.type === 'youtube') {
+        const frame = document.createElement('iframe');
+        frame.title = title;
+        frame.allowFullscreen = true;
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        if (source.type === 'youtube') frame.allow = 'encrypted-media; picture-in-picture';
+        frame.src = source.src;
+        screen.replaceChildren(frame);
+      } else {
+        const video = document.createElement('video');
+        video.controls = true;
+        video.playsInline = true;
+        video.src = source.src;
+        screen.replaceChildren(video);
+      }
+      player.showModal();
+    }
+
+    function buildGallery(entries) {
+      for (const film of entries) {
+        const source = getVideoSource(film.url);
+        if (!film.title || !source) continue;
+
+        const card = document.createElement('article');
+        card.className = 'film';
+        const title = document.createElement('h3');
+        title.textContent = film.title;
+        card.append(title);
+
+        if (film.description) {
+          const description = document.createElement('p');
+          description.textContent = film.description;
+          card.append(description);
+        }
+
+        if (source.type === 'link') {
+          const link = document.createElement('a');
+          link.href = source.link;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Open film in a new tab';
+          link.setAttribute('aria-label', 'Open ' + film.title + ' in a new tab');
+          card.append(link);
+        } else {
+          const watch = document.createElement('button');
+          watch.type = 'button';
+          watch.textContent = 'Watch film';
+          watch.setAttribute('aria-label', 'Watch ' + film.title);
+          watch.addEventListener('click', () => playFilm(film.title, source));
+          card.append(watch);
+        }
+        films.append(card);
+      }
+
+      empty.hidden = films.childElementCount > 0;
+      films.hidden = !empty.hidden;
+    }
+
+    function fromBase64(value) {
+      return Uint8Array.from(atob(value), (character) => character.charCodeAt(0));
+    }
+
+    async function unlockGallery(passphrase) {
+      const subtle = globalThis.crypto.subtle;
+      const material = await subtle.importKey(
+        'raw', new TextEncoder().encode(passphrase), 'PBKDF2', false, ['deriveKey']
+      );
+      const key = await subtle.deriveKey(
+        { name: 'PBKDF2', hash: 'SHA-256', salt: fromBase64(GALLERY.salt), iterations: GALLERY.iterations },
+        material, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+      );
+      const decrypted = await subtle.decrypt(
+        { name: 'AES-GCM', iv: fromBase64(GALLERY.iv) }, key, fromBase64(GALLERY.data)
+      );
+      return JSON.parse(new TextDecoder().decode(decrypted));
+    }
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const submit = form.querySelector('button');
+      if (submit.disabled) return;
+      if (!globalThis.crypto?.subtle) {
+        error.textContent = 'Open this page using the secure CLOCKED address to unlock it.';
+        return;
+      }
+
+      submit.disabled = true;
+      error.textContent = '';
+      let entries;
+      try {
+        entries = await unlockGallery(password.value.trim());
+      } catch {
+        error.textContent = 'That password didn’t match. Try again.';
+        password.setAttribute('aria-invalid', 'true');
+        password.focus();
+        password.select();
+        return;
+      } finally {
+        submit.disabled = false;
+      }
+
+      form.reset();
+      password.removeAttribute('aria-invalid');
+      buildGallery(entries);
+      gate.hidden = true;
+      gallery.hidden = false;
+      lock.hidden = false;
+      document.getElementById('gallery-title').focus();
+    });
+
+    lock.addEventListener('click', () => {
+      films.replaceChildren();
+      gallery.hidden = true;
+      lock.hidden = true;
+      gate.hidden = false;
+      password.focus();
+    });
+
+    document.getElementById('close-player').addEventListener('click', () => player.close());
+    player.addEventListener('close', () => {
+      screen.replaceChildren();
+      directLink.removeAttribute('href');
+    });
+  </script>
+</body>
+</html>

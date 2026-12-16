@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#fed500">
+<meta name="description" content="A classroom draft board and random name picker by CLOCKED.">
+<link rel="icon" type="image/svg+xml" href="/assets/clocked-icon.svg">
+<link rel="stylesheet" href="/assets/clocked-brand.css">
+<link rel="stylesheet" href="/assets/clocked-help.css">
+<script defer src="/assets/clocked-menu.js"></script>
+<title>DRAFTED by CLOCKED</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
+:root {
+  color-scheme: light;
+  --yellow: #fed500;
+  --black: #0a0a0a;
+  --paper: #fffdf2;
+  --muted: #51514a;
+  --green: #39e66b;
+  --radius: 14px;
+  font-family: Inter, Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--yellow); color: var(--black); }
+button, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+button:focus-visible, textarea:focus-visible { outline: 3px solid #2356d2; outline-offset: 3px; }
+.app { min-height: 100vh; padding: 22px; display: flex; flex-direction: column; gap: 18px; }
+header {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 16px; padding-bottom: 14px; border-bottom: 4px solid var(--black);
+}
+.brand { display: flex; align-items: flex-end; gap: 12px; line-height: .82; }
+.brand strong { font-size: clamp(29px, 4.8vw, 68px); font-weight: 900; letter-spacing: -.075em; }
+.brand small { font-size: .75rem; font-weight: 800; letter-spacing: .14em; margin-bottom: 5px; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.icon {
+  display: grid; place-items: center; flex: 0 0 48px; width: 48px; height: 48px;
+  border: 3px solid var(--black); border-radius: 50%; background: transparent; padding: 0;
+}
+.icon svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+.icon:hover { background: var(--black); color: var(--yellow); }
+.draft { border: 3px solid var(--black); background: var(--paper); border-radius: var(--radius); overflow: clip; }
+.boardbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 12px 14px; background: var(--yellow); border-bottom: 3px solid var(--black);
+}
+.boardbar h2 { margin: 0; font-size: 1.25rem; font-weight: 900; letter-spacing: -.03em; }
+.controls { display: flex; align-items: center; gap: 7px; }
+.button {
+  min-height: 44px; border: 3px solid var(--black); border-radius: 9px; padding: 8px 16px;
+  background: transparent; font-weight: 900; text-transform: uppercase; letter-spacing: .03em;
+}
+.controls .button { min-height: 36px; border-width: 2px; border-radius: 8px; padding: 5px 12px; font-size: .875rem; }
+.button:hover:not(:disabled) { background: var(--black); color: white; }
+.button:disabled { opacity: .45; }
+.banner {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 22px; padding: clamp(20px, 3.5vw, 42px);
+  border-bottom: 3px solid var(--black);
+  background-color: var(--yellow);
+  background-image: linear-gradient(90deg, #0000000f 1px, transparent 1px), linear-gradient(#0000000f 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.banner > div { min-width: 0; }
+.stage { margin: 0 0 9px; font-size: .875rem; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+h1 { margin: 0; font-size: clamp(2.1rem, 5vw, 4.75rem); font-weight: 900; letter-spacing: -.065em; line-height: .95; overflow-wrap: anywhere; }
+.hint { margin: 12px 0 0; font-size: 1rem; font-weight: 700; line-height: 1.45; }
+.primary { background: var(--black); color: var(--yellow); }
+.primary:hover:not(:disabled) { background: var(--black); color: var(--yellow); transform: translateY(-2px); box-shadow: 0 3px var(--black); }
+.banner .primary { min-width: 172px; min-height: 50px; }
+[hidden] { display: none !important; }
+.content { display: grid; grid-template-columns: minmax(0, 3fr) minmax(240px, 1fr); }
+.choices-panel, .picks-panel { padding: clamp(16px, 2.5vw, 28px); }
+.picks-panel { border-left: 3px solid var(--black); }
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap;
+  gap: 5px 12px; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--black);
+}
+.section-head h2 { margin: 0; font-size: .9rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; }
+.meta { color: var(--muted); font-size: .875rem; font-weight: 700; }
+.board { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 164px), 1fr)); gap: 12px; }
+.card {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 6px; min-height: 68px; padding: 10px 12px; text-align: left; background: white;
+  border: 3px solid var(--black); border-radius: 10px; box-shadow: 4px 4px #0000001f;
+}
+.card strong { font-size: clamp(1rem, 1.55vw, 1.3rem); font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; max-width: 100%; }
+.card:not(:disabled):hover { background: var(--yellow); }
+.card.taken { background: var(--green); }
+.card > span { font-size: .875rem; font-weight: 700; overflow-wrap: anywhere; max-width: 100%; }
+.log { margin: 0; padding: 0; list-style: none; }
+.log li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 8px; padding: 10px 0; border-bottom: 1px solid #b9b7ae; }
+.log div { overflow-wrap: anywhere; }
+.log strong { display: block; margin-bottom: 3px; font-weight: 900; }
+.index { color: var(--muted); font-size: .875rem; font-weight: 800; }
+.empty { margin: 0; color: var(--muted); }
+footer {
+  margin-top: auto; min-height: 32px; display: flex; align-items: center; justify-content: space-between;
+}
+.help-steps { padding-left: 22px; line-height: 1.5; }
+.help-steps li + li { margin-top: 6px; }
+dialog {
+  width: min(620px, calc(100% - 32px)); max-height: calc(100% - 32px); padding: 0;
+  color: var(--black); background: var(--paper); border: 3px solid var(--black);
+  border-radius: var(--radius); box-shadow: 8px 8px var(--black);
+}
+dialog::backdrop { background: #0009; }
+form { padding: clamp(18px, 4vw, 28px); }
+form h2 { margin: 0; font-size: 1.75rem; font-weight: 900; letter-spacing: -.04em; }
+form p { color: var(--muted); line-height: 1.45; }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+label { font-size: .875rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+textarea {
+  display: block; width: 100%; min-height: 174px; resize: vertical; margin-top: 7px;
+  border: 3px solid var(--black); border-radius: 10px; background: white;
+  padding: 10px; font-size: 1rem; font-weight: 400; letter-spacing: normal; line-height: 1.45;
+}
+.actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+#error { color: #982c20; font-weight: 750; }
+@media (max-width: 760px) {
+  .app { padding: 12px; gap: 14px; }
+  .content { grid-template-columns: 1fr; }
+  .picks-panel { border-left: 0; border-top: 3px solid var(--black); }
+  .banner { align-items: flex-start; flex-direction: column; }
+}
+@media (max-width: 420px) {
+  .brand { gap: 7px; }
+  .brand small { display: none; }
+  .boardbar h2 { font-size: 1rem; }
+  .controls .button { padding-inline: 7px; font-size: .75rem; }
+  .fields { grid-template-columns: 1fr; }
+  textarea { min-height: 105px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary:hover:not(:disabled) { transform: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><strong>DRAFTED</strong><small>BY CLOCKED</small></div>
+  <div class="header-actions">
+    <button class="icon" id="fullscreen" type="button" aria-label="Enter full screen" title="Full screen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg>
+    </button>
+    <clocked-menu></clocked-menu>
+  </div>
+</header>
+<main class="draft">
+  <div class="boardbar">
+    <h2>CLASS DRAFT</h2>
+    <div class="controls">
+      <button class="button" id="undo" type="button" disabled>Undo</button>
+      <button class="button" id="setup" type="button">Setup</button>
+    </div>
+  </div>
+  <section class="banner" aria-label="Current turn">
+    <div aria-live="polite">
+      <p class="stage" id="stage">Example draft</p>
+      <h1 id="current">Ready to draft</h1>
+      <p class="hint" id="hint">Draw a name, then let that person choose from the board.</p>
+    </div>
+    <button class="button primary" id="draw" type="button">Draw a name</button>
+  </section>
+  <div class="content">
+    <section class="choices-panel" aria-labelledby="board-title">
+      <div class="section-head"><h2 id="board-title">Draft board</h2><span class="meta" id="available"></span></div>
+      <div class="board" id="board"></div>
+    </section>
+    <section class="picks-panel" aria-labelledby="picks-title">
+      <div class="section-head"><h2 id="picks-title">Picks</h2><span class="meta" id="remaining"></span></div>
+      <p class="empty" id="empty">Chosen items will appear here.</p>
+      <ol class="log" id="picks"></ol>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="clocked-brand"><span class="clocked-brand__name">CLOCKED</span><span class="clocked-brand__label">CLASSTOOLS</span></div>
+  <button class="clocked-help" type="button" id="help-button" aria-haspopup="dialog" aria-controls="help">How to</button>
+</footer>
+</div>
+<dialog id="settings" aria-labelledby="setup-title">
+  <form id="form">
+    <h2 id="setup-title">Set up the draft</h2>
+    <p>Paste one name or choice per line. Use a last initial if two people share a name. Each person and choice can be picked once.</p>
+    <div class="fields">
+      <label>Names<textarea id="names" required placeholder="Alex&#10;Jordan&#10;Sam"></textarea></label>
+      <label>Board choices<textarea id="choices" required placeholder="Choice 1&#10;Choice 2&#10;Choice 3"></textarea></label>
+    </div>
+    <p id="replacement" hidden>Starting a new draft clears the current picks.</p>
+    <p id="error" role="alert" hidden></p>
+    <div class="actions">
+      <button class="button" id="cancel" type="button">Cancel</button>
+      <button class="button primary" type="submit">Start draft</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="help" aria-labelledby="help-title">
+  <form method="dialog">
+    <h2 id="help-title">How to draft</h2>
+    <ol class="help-steps">
+      <li>In Setup, paste one name and one board choice per line in their respective boxes.</li>
+      <li>Draw a name, then let that student claim an available card.</li>
+      <li>Keep drawing until everyone has picked or the board runs out.</li>
+    </ol>
+    <button class="button primary">Got it</button>
+  </form>
+</dialog>
+<script>
+"use strict";
+const example = {
+  names: ["Alex", "Jordan", "Sam", "Taylor", "Morgan", "Avery", "Casey", "Jamie"],
+  choices: ["Playlist picker", "Game leader", "Tech helper", "Art supplies", "Board writer", "Door holder", "Library helper", "Equipment crew"],
+  history: [], current: null, example: true
+};
+const storageKey = "clocked-drafted-v1";
+const el = id => document.getElementById(id);
+let state = load();
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (Array.isArray(saved?.names) && Array.isArray(saved.choices) && Array.isArray(saved.history)) return saved;
+  } catch {}
+  return structuredClone(example);
+}
+function save() {
+  try { localStorage.setItem(storageKey, JSON.stringify(state)); } catch {}
+}
+function render() {
+  const claimed = new Map(state.history.map(pick => [pick.choice, pick.name]));
+  const available = state.choices.length - claimed.size;
+  const remaining = state.names.length - state.history.length - Number(state.current !== null);
+  const done = available === 0 || (remaining === 0 && state.current === null);
+  const choosing = state.current !== null;
+  el("stage").textContent = choosing ? "On the clock" : done ? "Draft complete" : state.example ? "Example draft" : "Name picker";
+  el("current").textContent = choosing ? state.names[state.current] : done ? "That’s a wrap" : "Ready to draft";
+  el("hint").textContent = choosing ? "Choose an available item from the board." : done
+    ? available === 0 ? "All board choices have been claimed." : "Everyone has made a pick."
+    : "Draw a name, then let that person choose from the board.";
+  el("draw").hidden = choosing || done;
+  el("undo").disabled = !choosing && state.history.length === 0;
+  el("available").textContent = available + " of " + state.choices.length + " available";
+  el("remaining").textContent = remaining + " left to draw";
+  el("empty").hidden = state.history.length > 0;
+  el("board").replaceChildren(...state.choices.map((choice, index) => {
+    const taken = claimed.has(index);
+    const card = document.createElement("button");
+    card.type = "button";
+    card.className = taken ? "card taken" : "card";
+    card.disabled = taken || !choosing;
+    const label = document.createElement("strong");
+    label.textContent = choice;
+    card.append(label);
+    if (taken) {
+      const owner = document.createElement("span");
+      owner.textContent = "Picked by " + state.names[claimed.get(index)];
+      card.append(owner);
+    }
+    card.addEventListener("click", () => pick(index));
+    return card;
+  }));
+  el("picks").replaceChildren(...state.history.map(({name, choice}, index) => {
+    const row = document.createElement("li");
+    const counter = document.createElement("span");
+    counter.className = "index";
+    counter.textContent = "#" + (index + 1);
+    const detail = document.createElement("div");
+    const person = document.createElement("strong");
+    person.textContent = state.names[name];
+    detail.append(person, state.choices[choice]);
+    row.append(counter, detail);
+    return row;
+  }));
+}
+function update(focus) {
+  save();
+  render();
+  focus?.();
+}
+function draw() {
+  if (state.current !== null || state.history.length >= state.choices.length) return;
+  const used = new Set(state.history.map(pick => pick.name));
+  const pool = state.names.map((_, index) => index).filter(index => !used.has(index));
+  if (pool.length === 0) return;
+  state.current = pool[Math.floor(Math.random() * pool.length)];
+  update(() => el("board").querySelector("button:not(:disabled)")?.focus());
+}
+function pick(choice) {
+  if (state.current === null || state.history.some(pick => pick.choice === choice)) return;
+  state.history.push({name: state.current, choice});
+  state.current = null;
+  update(() => (el("draw").hidden ? el("undo") : el("draw")).focus());
+}
+el("draw").addEventListener("click", draw);
+el("undo").addEventListener("click", () => {
+  if (state.current !== null) {
+    state.current = null;
+    update(() => el("draw").focus());
+  } else if (state.history.length) {
+    state.current = state.history.pop().name;
+    update(() => el("board").querySelector("button:not(:disabled)")?.focus());
+  }
+});
+el("setup").addEventListener("click", () => {
+  el("names").value = state.example ? "" : state.names.join("\n");
+  el("choices").value = state.example ? "" : state.choices.join("\n");
+  el("error").hidden = true;
+  el("replacement").hidden = state.example || (state.history.length === 0 && state.current === null);
+  el("settings").showModal();
+});
+el("cancel").addEventListener("click", () => el("settings").close());
+function lines(id) {
+  return el(id).value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
+el("form").addEventListener("submit", event => {
+  event.preventDefault();
+  const names = lines("names");
+  const choices = lines("choices");
+  if (!names.length || !choices.length) {
+    el("error").textContent = "Enter at least one name and one choice.";
+    el("error").hidden = false;
+    return;
+  }
+  state = {names, choices, history: [], current: null, example: false};
+  el("settings").close();
+  update(() => el("draw").focus());
+});
+el("help-button").addEventListener("click", () => el("help").showModal());
+const fullscreen = el("fullscreen");
+fullscreen.hidden = !document.fullscreenEnabled;
+fullscreen.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {}
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreen.setAttribute("aria-label", document.fullscreenElement ? "Exit full screen" : "Enter full screen");
+});
+render();
+</script>
+</body>
+</html>

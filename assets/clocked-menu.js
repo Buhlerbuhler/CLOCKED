@@ -1,6 +1,6 @@
 (() => {
   const sections = [
-    ['Class tools', [['Timer, Names & Groups', '/'], ['Locked', '/locked.html'], ['Bracketed', '/bracketed.html']]],
+    ['Class tools', [['Timer, Names & Groups', '/'], ['Locked', '/locked.html'], ['Bracketed', '/bracketed.html'], ['Drafted', '/drafted.html']]],
     ['Math', [['Balanced', '/math.html'], ['Number Line', '/integer.html'], ['Fraction Helper', '/fractions.html']]],
     ['Social Studies', [['Map Quiz', '/map.html'], ['When / Where', '/eras.html'], ['Timeline', '/timeline.html']]],
     ['ELA', [['World Builder', '/worldbuilder.html'], ['Morphemes', '/morph.html']]],

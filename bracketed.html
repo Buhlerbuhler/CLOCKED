@@ -33,6 +33,7 @@
 
 header .header-actions { display: flex; align-items: center; gap: 8px; }
     @media(max-width:600px){header{flex-wrap:wrap}.class-switch select{min-width:100px;max-width:150px;padding-right:8px}}
+  .team[data-slot] .seed{cursor:grab;touch-action:none}.team.swap-target{outline:3px solid #168344;outline-offset:-3px}.seeding-drag .team{cursor:grabbing;user-select:none}
   </style>
 <link rel="stylesheet" href="/assets/clocked-brand.css">
 <link rel="stylesheet" href="/assets/clocked-help.css">
@@ -76,7 +77,7 @@ Option 6"></textarea>
   <footer><div class="clocked-brand"><span class="clocked-brand__name">CLOCKED</span><span class="clocked-brand__label">CLASSTOOLS</span></div><button class="clocked-help" type="button" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog">HOW TO</button></footer>
 </main>
 
-<dialog id="helpDialog"><div class="modal"><h2>HOW TO</h2><ul><li>Use the class menu to switch between separate saved tournaments.</li><li>Add one entry per line and build the bracket.</li><li>Tap either name in a matchup to move it forward.</li><li>Tap the other name to change the winner; later results will clear automatically.</li><li>Odd-sized lists get automatic byes.</li><li>Edit the tournament title by clicking it.</li></ul><button class="secondary" id="closeHelp">GOT IT</button></div></dialog>
+<dialog id="helpDialog"><div class="modal"><h2>HOW TO</h2><ul><li>Use the class menu to switch between separate saved tournaments.</li><li>Add one entry per line and build the bracket.</li><li>Drag the seed number beside an opening-round name onto another opening-round slot to swap their positions.</li><li>Tap either name in a matchup to move it forward.</li><li>Tap the other name to change the winner; later results will clear automatically.</li><li>Odd-sized lists get automatic byes.</li><li>Edit the tournament title by clicking it.</li></ul><button class="secondary" id="closeHelp">GOT IT</button></div></dialog>
 
 <script>
 (()=>{
@@ -119,7 +120,47 @@ Option 6"></textarea>
   }
   function choose(ri,mi,side){const m=state.rounds[ri][mi], player=m[side];if(!player)return;clearForward(ri,mi);m.winner=player;feed(ri,mi,player);advanceByes();save();render()}
   const roundName=(i,total)=>i===total-1?'FINAL':i===total-2?'SEMIFINALS':i===total-3?'QUARTERFINALS':`ROUND ${i+1}`;
-  function makeMatch(m,ri,mi){const el=document.createElement('div');el.className='match';['a','b'].forEach(side=>{const p=m[side],btn=document.createElement('button');btn.className='team'+(m.winner&&p&&m.winner.name===p.name?' winner':'');btn.disabled=!p;btn.innerHTML=p?`<span class="seed">${p.seed}</span><span class="name"></span><span class="tick">${m.winner&&m.winner.name===p.name?'✓':''}</span>`:`<span class="seed">—</span><span class="name">WAITING</span>`;if(p)btn.querySelector('.name').textContent=p.name;btn.onclick=()=>choose(ri,mi,side);el.appendChild(btn)});return el}
+  function swapSlots(from,to){
+    if(!to||from===to)return;
+    const [i,a]=from.split(':'),[j,b]=to.split(':');
+    const first=state.rounds[0][i],second=state.rounds[0][j];
+    if(!first?.[a]||!second)return;
+    if(i!==j){
+      for(const k of [i,j]){clearForward(0,Number(k));state.rounds[0][k].winner=null}
+    }
+    [first[a],second[b]]=[second[b],first[a]];
+    advanceByes();save();render()
+  }
+  function bindDrag(handle,from){
+    handle.title='Drag to swap opening-round slots';
+    handle.addEventListener('pointerdown',e=>{
+      if(e.button!==0||!e.isPrimary)return;
+      e.stopPropagation();
+      const x=e.clientX,y=e.clientY;let moved=false,target=null;
+      handle.setPointerCapture(e.pointerId);
+      const hit=ev=>document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.team[data-slot]');
+      function move(ev){
+        if(ev.pointerId!==e.pointerId||(!moved&&Math.hypot(ev.clientX-x,ev.clientY-y)<5))return;
+        moved=true;bracket.classList.add('seeding-drag');
+        target?.classList.remove('swap-target');target=hit(ev);
+        if(target?.dataset.slot!==from)target?.classList.add('swap-target')
+      }
+      function end(ev){
+        if(ev.pointerId!==e.pointerId)return;
+        handle.removeEventListener('pointermove',move);handle.removeEventListener('lostpointercapture',end);
+        handle.removeEventListener('pointerup',end);handle.removeEventListener('pointercancel',end);
+        bracket.classList.remove('seeding-drag');target?.classList.remove('swap-target');
+        if(!moved)return;
+        const block=click=>{click.preventDefault();click.stopImmediatePropagation()};
+        handle.closest('button').addEventListener('click',block,{capture:true,once:true});
+        const button=handle.closest('button');setTimeout(()=>button.removeEventListener('click',block,true),0);
+        if(ev.type==='pointerup')swapSlots(from,hit(ev)?.dataset.slot)
+      }
+      handle.addEventListener('pointermove',move);handle.addEventListener('pointerup',end);
+      handle.addEventListener('pointercancel',end);handle.addEventListener('lostpointercapture',end)
+    })
+  }
+  function makeMatch(m,ri,mi){const el=document.createElement('div');el.className='match';['a','b'].forEach(side=>{const p=m[side],btn=document.createElement('button');btn.className='team'+(m.winner&&p&&m.winner.name===p.name?' winner':'');btn.disabled=!p;if(ri===0)btn.dataset.slot=mi+':'+side;btn.innerHTML=p?`<span class="seed">${p.seed}</span><span class="name"></span><span class="tick">${m.winner&&m.winner.name===p.name?'✓':''}</span>`:`<span class="seed">—</span><span class="name">WAITING</span>`;if(p)btn.querySelector('.name').textContent=p.name;if(ri===0&&p)bindDrag(btn.querySelector('.seed'),btn.dataset.slot);btn.onclick=()=>choose(ri,mi,side);el.appendChild(btn)});return el}
   function makeRound(ri,start,end){const col=document.createElement('section');col.className='round';col.innerHTML=`<h3>${roundName(ri,state.rounds.length)}</h3><div class="matches"></div>`;for(let mi=start;mi<end;mi++)col.lastElementChild.appendChild(makeMatch(state.rounds[ri][mi],ri,mi));return col}
   function render(){
     bracket.innerHTML='';const last=state.rounds.length-1,left=document.createElement('div'),right=document.createElement('div'),center=document.createElement('section');left.className='bracket-side left';right.className='bracket-side right';center.className='final-column';
@@ -144,7 +185,10 @@ Option 6"></textarea>
   roster.addEventListener('input',()=>roster.setCustomValidity(''));
   $('#buildBtn').onclick=()=>{const names=clean();if(names.length<2){roster.setCustomValidity('Add at least 2 entries.');roster.reportValidity();return}roster.setCustomValidity('');newState(names);setup.style.display='none';board.classList.add('on')};
   $('#editBtn').onclick=()=>{board.classList.remove('on');setup.style.display='grid';roster.focus()};
-  $('#clearBtn').onclick=()=>newState([...state.names],false);
+  $('#clearBtn').onclick=()=>{
+    state.rounds.forEach((round,i)=>round.forEach(match=>{match.winner=null;if(i)match.a=match.b=null}));
+    advanceByes();save();render()
+  };
   $('#printBtn').onclick=()=>window.print();
   $('#zoomOut').onclick=()=>setZoom(zoomLevel-.1);$('#zoomIn').onclick=()=>setZoom(zoomLevel+.1);$('#fitBtn').onclick=fitBracket;
   classSelect.addEventListener('change',()=>showClass(Number(classSelect.value)));

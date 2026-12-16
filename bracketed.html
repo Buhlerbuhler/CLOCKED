@@ -34,6 +34,7 @@
 header .header-actions { display: flex; align-items: center; gap: 8px; }
     @media(max-width:600px){header{flex-wrap:wrap}.class-switch select{min-width:100px;max-width:150px;padding-right:8px}}
   .team[data-slot] .seed{cursor:grab;touch-action:none}.team.swap-target{outline:3px solid #168344;outline-offset:-3px}.seeding-drag .team{cursor:grabbing;user-select:none}
+      @media screen{.board.on{min-height:0}.bracket-scroll{min-height:0;min-width:0}.bracket{width:max-content;min-width:0;grid-template-columns:max-content 255px max-content;margin-inline:auto}.bracket:has(.bracket-side:empty){column-gap:0}}
   </style>
 <link rel="stylesheet" href="/assets/clocked-brand.css">
 <link rel="stylesheet" href="/assets/clocked-help.css">
@@ -99,7 +100,7 @@ Option 6"></textarea>
   }
   function showClass(index,saveFirst=true){
     if(saveFirst)save();activeClass=Math.max(0,Math.min(1,index));const c=current();state=c.state?.rounds?.length?c.state:emptyState();roster.value=c.roster||'';tournamentTitle.textContent=c.title||c.name+' TOURNAMENT';renderClassSelect();
-    if(state.rounds.length){setup.style.display='none';board.classList.add('on');render()}else{board.classList.remove('on');setup.style.display='grid';status.textContent='READY FOR '+c.name}
+    if(state.rounds.length){setup.style.display='none';board.classList.add('on');render();fitBracket()}else{board.classList.remove('on');setup.style.display='grid';status.textContent='READY FOR '+c.name}
     saveAll()
   }
   function newState(names,reshuffle=true){
@@ -169,8 +170,20 @@ Option 6"></textarea>
     center.innerHTML='<h3>FINAL</h3>';center.appendChild(makeMatch(state.rounds[last][0],last,0));const win=document.createElement('div');win.className='champion';win.id='champion';win.innerHTML='<div class="label">TOURNAMENT CHAMPION</div><div class="name" id="championName"></div>';center.appendChild(win);bracket.append(left,center,right);
     const final=state.rounds[last]?.[0]?.winner;if(final){win.classList.add('on');win.querySelector('.name').textContent=final.name}
   }
-  function setZoom(value){zoomLevel=Math.max(.35,Math.min(1.6,Math.round(value*10)/10));bracket.style.zoom=zoomLevel;$('#zoomValue').textContent=Math.round(zoomLevel*100)+'%';localStorage.setItem('clocked-bracket-zoom',zoomLevel)}
-  function fitBracket(){bracket.style.zoom=1;requestAnimationFrame(()=>{const x=(bracketScroll.clientWidth-28)/bracket.scrollWidth,y=(bracketScroll.clientHeight-28)/bracket.scrollHeight;setZoom(Math.min(x,y,1.25));bracketScroll.scrollTo({left:0,top:0,behavior:'smooth'})})}
+  function setZoom(value){zoomLevel=Math.max(.05,Math.min(1.6,value));bracket.style.zoom=zoomLevel;$('#zoomValue').textContent=Math.round(zoomLevel*100)+'%';localStorage.setItem('clocked-bracket-zoom',zoomLevel)}
+  function fitBracket(){
+    if(!board.classList.contains('on'))return;
+    const appStyle=getComputedStyle(board.parentElement),footer=board.nextElementSibling;
+    const reserve=footer.getBoundingClientRect().height+parseFloat(appStyle.rowGap)+parseFloat(appStyle.paddingBottom);
+    board.style.height=Math.max(220,Math.floor(window.innerHeight-board.getBoundingClientRect().top-reserve))+'px';
+    bracket.style.zoom=1;
+    const pad=getComputedStyle(bracketScroll);
+    const width=bracketScroll.offsetWidth-parseFloat(pad.paddingLeft)-parseFloat(pad.paddingRight)-12;
+    const height=bracketScroll.offsetHeight-parseFloat(pad.paddingTop)-parseFloat(pad.paddingBottom)-12;
+    setZoom(Math.min(width/bracket.offsetWidth,height/bracket.offsetHeight,1.25));
+    bracketScroll.scrollTo(0,0)
+  }
+  window.addEventListener('resize',fitBracket);
   function load(){
     try{
       const saved=JSON.parse(localStorage.getItem(STORAGE));
@@ -183,7 +196,7 @@ Option 6"></textarea>
     showClass(activeClass,false)
   }
   roster.addEventListener('input',()=>roster.setCustomValidity(''));
-  $('#buildBtn').onclick=()=>{const names=clean();if(names.length<2){roster.setCustomValidity('Add at least 2 entries.');roster.reportValidity();return}roster.setCustomValidity('');newState(names);setup.style.display='none';board.classList.add('on')};
+  $('#buildBtn').onclick=()=>{const names=clean();if(names.length<2){roster.setCustomValidity('Add at least 2 entries.');roster.reportValidity();return}roster.setCustomValidity('');newState(names);setup.style.display='none';board.classList.add('on');fitBracket()};
   $('#editBtn').onclick=()=>{board.classList.remove('on');setup.style.display='grid';roster.focus()};
   $('#clearBtn').onclick=()=>{
     state.rounds.forEach((round,i)=>round.forEach(match=>{match.winner=null;if(i)match.a=match.b=null}));

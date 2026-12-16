@@ -15,7 +15,7 @@
     .app{min-height:100vh;padding:22px;display:flex;flex-direction:column;gap:18px}
     header{display:flex;align-items:center;justify-content:space-between;border-bottom:4px solid var(--black);padding-bottom:14px;gap:16px}
     .brand{display:flex;align-items:flex-end;gap:12px;line-height:.82}.brand-main{font-size:clamp(29px,4.8vw,68px);font-weight:900;letter-spacing:-.075em}.by{font-size:12px;font-weight:800;letter-spacing:.14em;margin-bottom:5px}
-    .header-actions{display:flex;gap:8px}.icon-btn{width:48px;height:48px;border:3px solid var(--black);border-radius:50%;background:transparent;font-weight:900;font-size:21px}.icon-btn:hover{background:var(--black);color:var(--yellow)}
+    .header-actions{display:flex;align-items:center;gap:8px}.class-switch{display:flex;align-items:center;border:3px solid var(--black);border-radius:10px;overflow:hidden;height:48px;background:var(--paper)}.class-switch select{height:100%;min-width:135px;border:0;background:transparent;padding:0 34px 0 12px;font-size:12px;font-weight:900;letter-spacing:.05em;outline:none}.class-switch button{height:100%;border:0;border-left:3px solid var(--black);background:transparent;padding:0 11px;font-size:10px;font-weight:900;letter-spacing:.08em}.class-switch button:hover{background:var(--black);color:var(--yellow)}.icon-btn{width:48px;height:48px;border:3px solid var(--black);border-radius:50%;background:transparent;font-weight:900;font-size:21px}.icon-btn:hover{background:var(--black);color:var(--yellow)}
     .setup{display:grid;grid-template-columns:minmax(260px,420px) 1fr;border:3px solid var(--black);border-radius:var(--radius);overflow:hidden;background:var(--paper)}
     .editor{padding:20px;border-right:3px solid var(--black)} h1,h2,p{margin:0}.eyebrow{font-size:12px;font-weight:900;letter-spacing:.18em;margin-bottom:8px}.editor h1{font-size:clamp(27px,3.2vw,46px);line-height:.95;letter-spacing:-.055em;margin-bottom:10px}.sub{font-size:14px;line-height:1.45;color:#45453f;margin-bottom:16px}
     textarea{width:100%;min-height:218px;resize:vertical;border:3px solid var(--black);border-radius:10px;background:white;padding:13px;font-size:16px;line-height:1.45;outline:none}textarea:focus,select:focus,input:focus{box-shadow:0 0 0 4px var(--yellow)}
@@ -32,7 +32,8 @@
     @media print{body{background:white}.app{padding:0}.setup,header,.boardbar,footer,.fit-btn{display:none!important}.board{display:block!important;border:0}.bracket-scroll{overflow:visible;padding:0}.bracket{transform-origin:top left;gap:16px;min-width:100%;grid-template-columns:1fr 150px 1fr;min-height:500px}.bracket-side{gap:16px}.round{width:130px}.bracket-side.left .match:after{width:19px;right:-19px}.bracket-side.right .match:before{width:19px;left:-19px}.team{font-size:9px;min-height:29px;padding:5px}.round h3{font-size:8px}.champion{padding:9px}.champion .name{font-size:20px}}
 
 header .header-actions { display: flex; align-items: center; gap: 8px; }
-</style>
+    @media(max-width:600px){header{flex-wrap:wrap}.class-switch select{min-width:100px;max-width:150px;padding-right:8px}}
+  </style>
 <link rel="stylesheet" href="/assets/clocked-brand.css">
 <link rel="stylesheet" href="/assets/clocked-help.css">
 <script defer src="/assets/clocked-menu.js"></script>
@@ -41,7 +42,7 @@ header .header-actions { display: flex; align-items: center; gap: 8px; }
 <main class="app">
   <header>
     <div class="brand"><div class="brand-main">BRACKETED</div><div class="by">BY CLOCKED</div></div>
-    <div class="header-actions"><clocked-menu></clocked-menu></div>
+    <div class="header-actions"><div class="class-switch"><select id="classSelect" aria-label="Current class"></select><button id="renameClass" type="button">RENAME</button></div><clocked-menu></clocked-menu></div>
   </header>
 
   <section class="setup" id="setup">
@@ -75,15 +76,31 @@ Option 6"></textarea>
   <footer><div class="clocked-brand"><span class="clocked-brand__name">CLOCKED</span><span class="clocked-brand__label">CLASSTOOLS</span></div><button class="clocked-help" type="button" id="helpBtn" aria-haspopup="dialog" aria-controls="helpDialog">HOW TO</button></footer>
 </main>
 
-<dialog id="helpDialog"><div class="modal"><h2>HOW TO</h2><ul><li>Add one entry per line and build the bracket.</li><li>Tap either name in a matchup to move it forward.</li><li>Tap the other name to change the winner; later results will clear automatically.</li><li>Odd-sized lists get automatic byes.</li><li>Edit the tournament title by clicking it.</li></ul><button class="secondary" id="closeHelp">GOT IT</button></div></dialog>
+<dialog id="helpDialog"><div class="modal"><h2>HOW TO</h2><ul><li>Use the class menu to switch between separate saved tournaments.</li><li>Add one entry per line and build the bracket.</li><li>Tap either name in a matchup to move it forward.</li><li>Tap the other name to change the winner; later results will clear automatically.</li><li>Odd-sized lists get automatic byes.</li><li>Edit the tournament title by clicking it.</li></ul><button class="secondary" id="closeHelp">GOT IT</button></div></dialog>
 
 <script>
 (()=>{
-  const $=s=>document.querySelector(s), roster=$('#roster'), bracket=$('#bracket'), board=$('#board'), setup=$('#setup'), bracketScroll=$('.bracket-scroll');
-  let state={names:[],size:0,rounds:[]}, zoomLevel=1;
+  const $=s=>document.querySelector(s), roster=$('#roster'), bracket=$('#bracket'), board=$('#board'), setup=$('#setup'), status=$('#status'), bracketScroll=$('.bracket-scroll'), classSelect=$('#classSelect'), tournamentTitle=$('#tournamentTitle');
+  const STORAGE='clocked-bracket-v3';
+  const emptyState=()=>({names:[],size:0,rounds:[]});
+  const makeClass=name=>({name,roster:'',title:name+' TOURNAMENT',state:null});
+  let classes=[makeClass('CLASS 1'),makeClass('CLASS 2')],activeClass=0,state=emptyState(),zoomLevel=1;
+  const current=()=>classes[activeClass];
   const clean=()=>roster.value.split(/\n/).map(x=>x.trim()).filter(Boolean).slice(0,32);
   const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
   const nextPow=n=>{let x=2;while(x<n)x*=2;return x};
+  function saveAll(){localStorage.setItem(STORAGE,JSON.stringify({classes,activeClass}))}
+  function save(){
+    const c=current();c.roster=roster.value;c.title=tournamentTitle.textContent.trim()||c.name+' TOURNAMENT';c.state=state.rounds.length?state:null;saveAll()
+  }
+  function renderClassSelect(){
+    classSelect.innerHTML='';classes.forEach((c,i)=>{const option=document.createElement('option');option.value=i;option.textContent=c.name;classSelect.appendChild(option)});classSelect.value=activeClass
+  }
+  function showClass(index,saveFirst=true){
+    if(saveFirst)save();activeClass=Math.max(0,Math.min(1,index));const c=current();state=c.state?.rounds?.length?c.state:emptyState();roster.value=c.roster||'';tournamentTitle.textContent=c.title||c.name+' TOURNAMENT';renderClassSelect();
+    if(state.rounds.length){setup.style.display='none';board.classList.add('on');render()}else{board.classList.remove('on');setup.style.display='grid';status.textContent='READY FOR '+c.name}
+    saveAll()
+  }
   function newState(names,reshuffle=true){
     const ordered=reshuffle&&$('#order').value==='shuffle'?shuffle(names):[...names], size=nextPow(ordered.length), slots=Array(size).fill(null);
     if(size===ordered.length) ordered.forEach((n,i)=>slots[i]={name:n,seed:i+1});
@@ -111,17 +128,29 @@ Option 6"></textarea>
     center.innerHTML='<h3>FINAL</h3>';center.appendChild(makeMatch(state.rounds[last][0],last,0));const win=document.createElement('div');win.className='champion';win.id='champion';win.innerHTML='<div class="label">TOURNAMENT CHAMPION</div><div class="name" id="championName"></div>';center.appendChild(win);bracket.append(left,center,right);
     const final=state.rounds[last]?.[0]?.winner;if(final){win.classList.add('on');win.querySelector('.name').textContent=final.name}
   }
-  function save(){localStorage.setItem('clocked-bracket-v2',JSON.stringify({state,roster:roster.value,title:$('#tournamentTitle').textContent}))}
   function setZoom(value){zoomLevel=Math.max(.35,Math.min(1.6,Math.round(value*10)/10));bracket.style.zoom=zoomLevel;$('#zoomValue').textContent=Math.round(zoomLevel*100)+'%';localStorage.setItem('clocked-bracket-zoom',zoomLevel)}
   function fitBracket(){bracket.style.zoom=1;requestAnimationFrame(()=>{const x=(bracketScroll.clientWidth-28)/bracket.scrollWidth,y=(bracketScroll.clientHeight-28)/bracket.scrollHeight;setZoom(Math.min(x,y,1.25));bracketScroll.scrollTo({left:0,top:0,behavior:'smooth'})})}
-  function load(){try{const d=JSON.parse(localStorage.getItem('clocked-bracket-v2'));if(d?.state?.rounds?.length){state=d.state;roster.value=d.roster||state.names.join('\n');$('#tournamentTitle').textContent=d.title||'CLASS TOURNAMENT';setup.style.display='none';board.classList.add('on');render()}}catch(e){}}
+  function load(){
+    try{
+      const saved=JSON.parse(localStorage.getItem(STORAGE));
+      if(Array.isArray(saved?.classes)&&saved.classes.length===2){classes=saved.classes.map((c,i)=>({name:c.name||'CLASS '+(i+1),roster:c.roster||'',title:c.title||((c.name||'CLASS '+(i+1))+' TOURNAMENT'),state:c.state?.rounds?.length?c.state:null}));activeClass=Number(saved.activeClass)===1?1:0}
+      else{
+        const old=JSON.parse(localStorage.getItem('clocked-bracket-v2'));
+        if(old?.state?.rounds?.length){classes[0]={name:'CLASS 1',roster:old.roster||old.state.names.join('\n'),title:old.title||'CLASS 1 TOURNAMENT',state:old.state}}
+      }
+    }catch(e){}
+    showClass(activeClass,false)
+  }
   roster.addEventListener('input',()=>roster.setCustomValidity(''));
   $('#buildBtn').onclick=()=>{const names=clean();if(names.length<2){roster.setCustomValidity('Add at least 2 entries.');roster.reportValidity();return}roster.setCustomValidity('');newState(names);setup.style.display='none';board.classList.add('on')};
   $('#editBtn').onclick=()=>{board.classList.remove('on');setup.style.display='grid';roster.focus()};
   $('#clearBtn').onclick=()=>newState([...state.names],false);
   $('#printBtn').onclick=()=>window.print();
   $('#zoomOut').onclick=()=>setZoom(zoomLevel-.1);$('#zoomIn').onclick=()=>setZoom(zoomLevel+.1);$('#fitBtn').onclick=fitBracket;
-  $('#tournamentTitle').addEventListener('input',save);
+  classSelect.addEventListener('change',()=>showClass(Number(classSelect.value)));
+  $('#renameClass').onclick=()=>{const c=current(),oldName=c.name,next=prompt('Class name:',oldName)?.trim();if(!next)return;c.name=next;if(!c.title||c.title===oldName+' TOURNAMENT'){c.title=next+' TOURNAMENT';tournamentTitle.textContent=c.title}renderClassSelect();saveAll()};
+  roster.addEventListener('input',()=>{current().roster=roster.value;saveAll()});
+  tournamentTitle.addEventListener('input',save);
   $('#helpBtn').onclick=()=>$('#helpDialog').showModal();$('#closeHelp').onclick=()=>$('#helpDialog').close();
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#helpDialog').open)$('#helpDialog').close()});
   setZoom(Number(localStorage.getItem('clocked-bracket-zoom'))||1);load();

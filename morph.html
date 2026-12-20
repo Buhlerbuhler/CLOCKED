@@ -204,7 +204,17 @@ const catalog = [
   { id: "weekly-2026-12-14-4", name: "Full Circle", level: "Medium",
     answer: ["hand", "book", "shake", "case", "store", "up", "down", "load", "work", "front", "room", "beat", "grade", "town", "stream"] },
   { id: "weekly-2026-12-14-5", name: "Hidden Routes", level: "Challenging",
-    answer: ["cross", "road", "word", "block", "side", "play", "mark", "head", "chain", "step", "walk", "wright", "book", "er", "ing"] }
+    answer: ["cross", "road", "word", "block", "side", "play", "mark", "head", "chain", "step", "walk", "wright", "book", "er", "ing"] },
+  { id: "weekly-2026-12-21-1", name: "The First Turn", level: "Easy",
+    answer: ["mis", "trust", "count", "ed", "ing", "er", "s"] },
+  { id: "weekly-2026-12-21-2", name: "Loose Ends", level: "Easy",
+    answer: ["un", "screw", "plug", "driver", "ed", "s", "hole"] },
+  { id: "weekly-2026-12-21-3", name: "Far Side", level: "Medium",
+    answer: ["moon", "light", "stone", "house", "weight", "wall", "work", "hold", "boat", "less", "lifting", "paper", "flower", "shop", "load"] },
+  { id: "weekly-2026-12-21-4", name: "Connections", level: "Medium",
+    answer: ["air", "mail", "field", "box", "bag", "work", "stone", "car", "wood", "pipe", "ful", "bench", "place", "ware", "crop"] },
+  { id: "weekly-2026-12-21-5", name: "Double Take", level: "Challenging",
+    answer: ["inter", "state", "face", "hood", "room", "cloth", "lift", "wink", "ed", "mate", "ful", "ing", "es", "off", "er"] }
 ];
 // Add Monday packs in release order with the Winnipeg offset for each date.
 // Puzzle IDs keep assignment links stable.
@@ -213,7 +223,8 @@ const weeklyPacks = [
   { opens: "2026-11-23T00:00:00-06:00", ids: ["pack-and-lock", "connect-and-agree", "supermarket", "below-the-surface", "forecast"] },
   { opens: "2026-11-30T00:00:00-06:00", ids: ["weekly-2026-11-30-1", "weekly-2026-11-30-2", "weekly-2026-11-30-3", "weekly-2026-11-30-4", "weekly-2026-11-30-5"] },
   { opens: "2026-12-07T00:00:00-06:00", ids: ["weekly-2026-12-07-1", "weekly-2026-12-07-2", "weekly-2026-12-07-3", "weekly-2026-12-07-4", "weekly-2026-12-07-5"] },
-  { opens: "2026-12-14T00:00:00-06:00", ids: ["weekly-2026-12-14-1", "weekly-2026-12-14-2", "weekly-2026-12-14-3", "weekly-2026-12-14-4", "weekly-2026-12-14-5"] }
+  { opens: "2026-12-14T00:00:00-06:00", ids: ["weekly-2026-12-14-1", "weekly-2026-12-14-2", "weekly-2026-12-14-3", "weekly-2026-12-14-4", "weekly-2026-12-14-5"] },
+  { opens: "2026-12-21T00:00:00-06:00", ids: ["weekly-2026-12-21-1", "weekly-2026-12-21-2", "weekly-2026-12-21-3", "weekly-2026-12-21-4", "weekly-2026-12-21-5"] }
 ];
 const page = new URL(window.location.href);
 const now = Date.now();

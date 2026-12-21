@@ -298,7 +298,7 @@ function csvGame(source,title){let rows=parseDelimited(source);if(rows.length<2)
 function importText(raw,title){let source=String(raw).replace(/^\uFEFF/,'').trim();if(!source)throw Error('Paste a game or choose a file first.');let fenced=source.match(/^```(?:json|csv|tsv)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```$/i);if(fenced)source=fenced[1].trim();let data;if(source.startsWith('{')||source.startsWith('[')){try{data=JSON.parse(source)}catch{throw Error('This JSON could not be read. Ask your AI to return only valid CLOCKED JSON without extra text.')}}else data=csvGame(source,title);importGame(data)}
 function openImport(){if($('libraryDialog').open)$('libraryDialog').close();$('importStatus').textContent='';$('copyStatus').textContent='';if(!$('aiPrompt').value)refreshPrompt();$('importDialog').showModal()}
 function importError(error){let msg=error.message||'Unable to import game.';$('importStatus').textContent=msg;if(!$('importDialog').open)toast(msg)}
-const quizEndpoint=''; // Set to the deployed Worker /generate URL.
+const quizEndpoint='https://clocked-quiz.noisy-king-4ca1.workers.dev/generate';
 const generateBtn=$('generateBoard'), briefBox=$('aiBrief'), aiStatus=$('aiStatus');
 let pendingQuiz;
 if(quizEndpoint){

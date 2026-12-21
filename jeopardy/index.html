@@ -112,7 +112,18 @@ html:fullscreen body,body:fullscreen{height:100dvh;overflow:hidden}
 <div class="dialog-body import-body">
  <section class="import-section"><h3>Import a game</h3><p class="status">Upload a CLOCKED JSON file or a spreadsheet saved as CSV. You can also paste data directly from a spreadsheet or AI chat below.</p><button id="chooseImport" class="primary" type="button">Choose file</button></section>
  <section class="import-section"><h3>Start with a template</h3><p class="status">The spreadsheet template has five categories and five point values. Open it in Excel or Google Sheets, replace the category names, add questions and answers, then save as CSV and import it. Image links are optional.</p><div class="actions"><button id="csvTemplate">Download CSV template</button><button id="jsonTemplate">Download JSON template</button></div></section>
- <section class="import-section"><h3>Create with AI</h3><p class="status">Replace the topic and grade placeholders, then paste this prompt into your preferred AI. Ask for a JSON file or copy its output and paste it below.</p><label class="sr-only" for="aiPrompt">AI game creation prompt</label><textarea id="aiPrompt" rows="6" spellcheck="false"></textarea><button id="copyPrompt" type="button">Copy AI prompt</button><p id="copyStatus" class="status" role="status"></p></section>
+ <section class="import-section">
+  <h3>Create with AI</h3>
+  <label for="aiBrief">Describe your game or paste questions with or without answers.</label>
+  <textarea id="aiBrief" rows="4" placeholder="Example: Christmas trivia for Grade 5. Include holiday movies and songs.&#10;What is the name of the Grinch’s dog? Max"></textarea>
+  <button id="copyPrompt" class="primary" type="button">Build &amp; copy AI prompt</button>
+  <p id="copyStatus" class="status" role="status"></p>
+  <details id="promptDetails" style="width:100%"><summary style="cursor:pointer">Preview or edit prompt</summary>
+   <label for="aiPrompt" class="status">Changing the description rebuilds this prompt.</label>
+   <textarea id="aiPrompt" rows="7" spellcheck="false"></textarea>
+  </details>
+  <p class="status">Paste the prompt into your AI chat, then paste its JSON response below.</p>
+ </section>
  <section class="import-section"><h3>Paste a game</h3><label for="pasteGame" class="sr-only">Paste JSON, CSV or spreadsheet cells</label><textarea id="pasteGame" rows="5" placeholder="Paste the AI-generated JSON, CSV, or copied spreadsheet cells here..." spellcheck="false"></textarea><div class="actions"><button id="pasteImport" class="primary">Import pasted game</button></div><p id="importStatus" role="alert" class="status import-error"></p></section>
 </div></dialog>
 <dialog id="pointsDialog"><div class="dialog-head"><h2>Set row values</h2><button class="icon" data-close="pointsDialog" aria-label="Close">×</button></div><form id="pointsForm" class="dialog-body"><div id="pointFields"></div><button class="primary" type="submit">Save values</button></form></dialog>
@@ -243,11 +254,14 @@ function safeImage(s){if(!s)return '';if(/^data:image\/(png|jpeg|webp|gif);base6
 function openLibrary(){let wrap=$('saveList');wrap.replaceChildren();for(let g of state.games){let row=element('div','save-row');row.append(element('strong','',g.title||'Untitled Game'),button(g.id===state.current?'Current':'Open',()=>{state.current=g.id;$('libraryDialog').close();setMode('play')},g.id===state.current?'small':'small dark'));let del=button('Delete',()=>{confirmAction('Delete '+g.title+'?',()=>{state.games=state.games.filter(x=>x.id!==g.id);if(!state.games.length)state.games.push(game());if(state.current===g.id)state.current=state.games[0].id;render();refreshLibrary()})},'small danger');row.append(del);wrap.append(row)}if(!$('libraryDialog').open)$('libraryDialog').showModal()}
 function refreshLibrary(){openLibrary()}
 function addGame(g,m='edit'){state.games.push(g);state.current=g.id;if($('libraryDialog').open)$('libraryDialog').close();setMode(m)}
-const aiStarter = `Create an editable CLOCKED Jeopardy classroom game.
-Topic: [INSERT TOPIC]
-Grade / age: [INSERT GRADE OR AGE]
+function buildPrompt(brief){return `Create an editable CLOCKED Jeopardy classroom game.
+Teacher's game description and source material:
+${brief || 'General knowledge for all ages'}
+End of teacher material.
+
+Follow the requested topic and grade. If no grade is given, use accessible all-ages language. Prioritize supplied questions and accurate answers, keeping wording where possible. Supply missing answers, group questions by theme, and write additional clues only as needed. If there are more than 25 questions, select 25 distinct ones for the board.
 Difficulty: easy to challenging, increasing with point value.
-Create 5 distinct categories with 5 original question-and-answer pairs each (25 total). Make questions short, accurate, unambiguous, and appropriate for the grade. Avoid duplicate clues. Accept reasonable equivalent answers. Include one optional final question and answer that fit the topic.
+Create 5 distinct categories with 5 question-and-answer pairs each (25 total). Make questions short, accurate, unambiguous, and appropriate for the grade. Avoid duplicate clues. Accept reasonable equivalent answers. Include one optional final question and answer that fit the topic.
 Return ONLY valid JSON (no Markdown fences, comments, explanations or trailing commas), in the CLOCKED format below. I will import it at https://clock-ed.ca/jeopardy/.
 
 Required top-level fields:
@@ -261,7 +275,7 @@ Required top-level fields:
 - "final": {"enabled":true,"category":"Final category","q":"Final question","a":"Final answer","timer":30}
 - "clues": exactly 5 inner arrays, one per category, each containing exactly 5 objects in ascending point order. Each object must contain "q" (question), "a" (answer) and "image" (empty string unless I have supplied an image URL).
 
-The clue array is CATEGORY-FIRST, then point-value order. For example, clues[0][2] is category 1 for 300 points. Each clue is {"q":"What is 6 × 7?","a":"42","image":""}. Complete every category and value. Double-check the JSON structure and every answer before responding.`;
+The clue array is CATEGORY-FIRST, then point-value order. For example, clues[0][2] is category 1 for 300 points. Each clue is {"q":"What is 6 × 7?","a":"42","image":""}. Complete every category and value. Double-check the JSON structure and every answer before responding.`}
 function templateData(){return {format:'clocked-jeopardy',version:1,title:'My Jeopardy Game',cats:Array.from({length:5},(_,i)=>'Category '+(i+1)),points:[100,200,300,400,500],timer:30,dailyCount:1,final:{enabled:false,category:'',q:'',a:'',timer:30},clues:Array.from({length:5},()=>Array.from({length:5},blank))}}
 function downloadText(name,content,type){let blob=new Blob([content],{type}),link=element('a');link.href=URL.createObjectURL(blob);link.download=name;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),5000)}
 function csvCell(x){return '"'+String(x).replace(/"/g,'""')+'"'}
@@ -277,9 +291,30 @@ function csvGame(source,title){let rows=parseDelimited(source);if(rows.length<2)
  return {format:'clocked-jeopardy',version:1,title:title||'Imported Jeopardy Game',cats,points,timer:30,dailyCount:1,final:{enabled:false,category:'',q:'',a:'',timer:30},clues:cats.map(cat=>points.map(p=>map.get(JSON.stringify([cat,p]))||blank()))}
 }
 function importText(raw,title){let source=String(raw).replace(/^\uFEFF/,'').trim();if(!source)throw Error('Paste a game or choose a file first.');let fenced=source.match(/^```(?:json|csv|tsv)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```$/i);if(fenced)source=fenced[1].trim();let data;if(source.startsWith('{')||source.startsWith('[')){try{data=JSON.parse(source)}catch{throw Error('This JSON could not be read. Ask your AI to return only valid CLOCKED JSON without extra text.')}}else data=csvGame(source,title);importGame(data)}
-function openImport(){if($('libraryDialog').open)$('libraryDialog').close();$('importStatus').textContent='';$('copyStatus').textContent='';if(!$('aiPrompt').value)$('aiPrompt').value=aiStarter;$('importDialog').showModal()}
+function openImport(){if($('libraryDialog').open)$('libraryDialog').close();$('importStatus').textContent='';$('copyStatus').textContent='';if(!$('aiPrompt').value)refreshPrompt();$('importDialog').showModal()}
 function importError(error){let msg=error.message||'Unable to import game.';$('importStatus').textContent=msg;if(!$('importDialog').open)toast(msg)}
-async function copyPrompt(){let field=$('aiPrompt');try{await navigator.clipboard.writeText(field.value);$('copyStatus').textContent='Prompt copied. Paste it into your AI chat.'}catch{field.focus();field.select();try{if(document.execCommand('copy')){$('copyStatus').textContent='Prompt copied.';return}}catch{}$('copyStatus').textContent='Prompt selected. Use your browser’s Copy command.'}}
+function refreshPrompt(){
+ $('aiPrompt').value=buildPrompt($('aiBrief').value.trim());
+ $('copyStatus').textContent='';
+}
+$('aiBrief').oninput=refreshPrompt;
+$('aiPrompt').oninput=()=>$('copyStatus').textContent='';
+async function copyPrompt(){
+ const field=$('aiPrompt'), status=$('copyStatus');
+ if(!field.value.trim())refreshPrompt();
+ const value=field.value;
+ const success='Prompt copied. Paste it into your AI chat.';
+ try{
+  await navigator.clipboard.writeText(value);
+  if(field.value===value)status.textContent=success;
+ }catch{
+  if(field.value!==value)return;
+  $('promptDetails').open=true;
+  field.focus();field.select();
+  try{if(document.execCommand('copy')){status.textContent=success;return}}catch{}
+  status.textContent='Prompt selected. Press Ctrl+C or ⌘C, or choose Copy.';
+ }
+}
 function exportGame(){let g=current(),data={format:'clocked-jeopardy',version:1,title:g.title,cats:g.cats,points:g.points,timer:g.timer,dailyCount:g.dailyCount,final:g.final,clues:g.clues};let blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),link=element('a');link.href=URL.createObjectURL(blob);link.download=(g.title||'game').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')+'-jeopardy.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),5000);toast('Game exported')}
 function importGame(data){if(!data||data.format!=='clocked-jeopardy'||data.version!==1||!Array.isArray(data.cats)||data.cats.length<2||data.cats.length>8||!Array.isArray(data.points)||data.points.length<2||data.points.length>8||!data.points.every(p=>Number.isSafeInteger(p)&&p>0&&p<=100000)||!Array.isArray(data.clues)||data.clues.length!==data.cats.length||!data.clues.every(col=>Array.isArray(col)&&col.length===data.points.length&&col.every(x=>x&&typeof x.q==='string'&&typeof x.a==='string'))||!data.cats.every(c=>typeof c==='string'))throw Error('Invalid CLOCKED game file');let g=game();g.title=typeof data.title==='string'?data.title.slice(0,120):'Imported game';g.cats=data.cats.map(x=>x.slice(0,60));g.points=data.points;g.timer=durations.includes(data.timer)?data.timer:30;g.dailyCount=[0,1,2].includes(data.dailyCount)?data.dailyCount:1;let f=data.final;g.final=f&&typeof f.q==='string'&&typeof f.a==='string'?{enabled:!!f.enabled,category:typeof f.category==='string'?f.category.slice(0,80):'',q:f.q,a:f.a,timer:finalDurations.includes(f.timer)?f.timer:30}:finalDefault(g.title);g.clues=data.clues.map(col=>col.map(x=>({q:x.q,a:x.a,image:safeImage(typeof x.image==='string'?x.image:'')})));if($('importDialog').open)$('importDialog').close();$('pasteGame').value='';addGame(g);toast('Game imported')}
 for(let i=2;i<=8;i++){for(let s of ['colsInput','rowsInput']){let o=element('option','',i);o.value=i;$(s).append(o)}}

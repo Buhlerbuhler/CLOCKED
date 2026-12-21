@@ -1,0 +1,19 @@
+{
+  "name": "clocked-quiz",
+  "main": "worker.mjs",
+  "compatibility_date": "2025-10-01",
+  "workers_dev": true,
+  "ai": {
+    "binding": "AI"
+  },
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "53179",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ]
+}

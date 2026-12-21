@@ -3,7 +3,7 @@
     ['Class tools', [['Timer, Names & Groups', '/'], ['Locked', '/locked.html'], ['Bracketed', '/bracketed.html'], ['Drafted', '/drafted.html']]],
     ['Math', [['Balanced', '/math.html'], ['Number Line', '/integer.html'], ['Fraction Helper', '/fractions.html']]],
     ['Social Studies', [['Map Quiz', '/map.html'], ['When / Where', '/eras.html'], ['Timeline', '/timeline.html']]],
-    ['Games', [['Bookended', '/bookended.html']]],
+    ['Games', [['Bookended', '/bookended.html'], ['Jeopardy', '/jeopardy/']]],
     ['ELA', [['World Builder', '/worldbuilder.html'], ['Morphemes', '/morph.html']]],
   ];
 

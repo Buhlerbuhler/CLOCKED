@@ -116,6 +116,11 @@ html:fullscreen body,body:fullscreen{height:100dvh;overflow:hidden}
   <h3>Create with AI</h3>
   <label for="aiBrief">Describe your game or paste questions with or without answers.</label>
   <textarea id="aiBrief" rows="4" placeholder="Example: Christmas trivia for Grade 5. Include holiday movies and songs.&#10;What is the name of the Grinch’s dog? Max"></textarea>
+  <div id="aiDirect" hidden>
+   <p class="status">Generate a new editable game with Cloudflare AI. Your text goes to Cloudflare. Leave out student names and private information.</p>
+   <button id="generateBoard" class="primary" type="button">Generate game</button>
+   <p class="status" role="status" id="aiStatus"></p>
+  </div>
   <button id="copyPrompt" class="primary" type="button">Build &amp; copy AI prompt</button>
   <p id="copyStatus" class="status" role="status"></p>
   <details id="promptDetails" style="width:100%"><summary style="cursor:pointer">Preview or edit prompt</summary>
@@ -293,6 +298,41 @@ function csvGame(source,title){let rows=parseDelimited(source);if(rows.length<2)
 function importText(raw,title){let source=String(raw).replace(/^\uFEFF/,'').trim();if(!source)throw Error('Paste a game or choose a file first.');let fenced=source.match(/^```(?:json|csv|tsv)?[ \t]*\r?\n([\s\S]*?)\r?\n[ \t]*```$/i);if(fenced)source=fenced[1].trim();let data;if(source.startsWith('{')||source.startsWith('[')){try{data=JSON.parse(source)}catch{throw Error('This JSON could not be read. Ask your AI to return only valid CLOCKED JSON without extra text.')}}else data=csvGame(source,title);importGame(data)}
 function openImport(){if($('libraryDialog').open)$('libraryDialog').close();$('importStatus').textContent='';$('copyStatus').textContent='';if(!$('aiPrompt').value)refreshPrompt();$('importDialog').showModal()}
 function importError(error){let msg=error.message||'Unable to import game.';$('importStatus').textContent=msg;if(!$('importDialog').open)toast(msg)}
+const quizEndpoint=''; // Set to the deployed Worker /generate URL.
+const generateBtn=$('generateBoard'), briefBox=$('aiBrief'), aiStatus=$('aiStatus');
+let pendingQuiz;
+if(quizEndpoint){
+ $('aiDirect').hidden=false;
+ $('copyPrompt').classList.remove('primary');
+}
+$('importDialog').addEventListener('close',()=>{pendingQuiz?.abort();aiStatus.textContent=''});
+generateBtn.onclick=async()=>{
+ const brief=briefBox.value.trim();
+ if(!brief||brief.length>8000){aiStatus.textContent='Enter a topic or questions, up to 8,000 characters.';briefBox.focus();return}
+ if(pendingQuiz||!quizEndpoint)return;
+ const controller=pendingQuiz=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),90000);
+ generateBtn.disabled=briefBox.readOnly=true;
+ aiStatus.textContent='Creating 25 questions and a final round…';
+ try{
+  const res=await fetch(quizEndpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({brief}),signal:controller.signal});
+  if(!res.ok){
+   aiStatus.textContent=({429:'Too many requests. Try again in a minute.',503:'AI capacity reached. Try again later.'}[res.status]||'Couldn’t create a complete board. Try a shorter description.')+' You can still copy the prompt.';
+   return;
+  }
+  const data=await res.json();
+  if(controller.signal.aborted||!$('importDialog').open)return;
+  if(data.cats?.length!==5||data.points?.length!==5||!data.final?.q||!data.final?.a)throw Error();
+  const pasted=$('pasteGame').value;
+  importGame(data);
+  $('pasteGame').value=pasted;
+  toast('Draft created. Check answers before playing.');
+ }catch{
+  if($('importDialog').open)aiStatus.textContent='Generation failed or timed out. Try again or copy the prompt.';
+ }finally{
+  clearTimeout(timeout);pendingQuiz=null;generateBtn.disabled=briefBox.readOnly=false;
+ }
+};
 function refreshPrompt(){
  $('aiPrompt').value=buildPrompt($('aiBrief').value.trim());
  $('copyStatus').textContent='';

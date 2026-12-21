@@ -50,6 +50,37 @@ html:fullscreen body,body:fullscreen{height:100dvh;overflow:hidden}
 .edit-top{flex-shrink:0}.edit-scroll{flex-shrink:0}
 @media(max-width:700px){.site-header{min-height:48px;height:auto}.shell{padding:7px 8px;gap:7px}.toolbar{gap:5px}.titlewrap{gap:3px}.toolbar .actions{gap:4px}.toolbar button{padding:6px 8px}.toolbar .switch button{padding:5px 9px}.timer-setting select{padding:4px!important}.score-section{flex-direction:column;gap:4px}.score-heading{flex-direction:row}.score-heading strong{margin-right:auto}.team{min-width:100px}.score{font-size:clamp(20px,3.5dvh,30px)}.foot #saveStatus{font-size:9px}.board-bottom button{font-size:11px}}
 @media(max-height:550px) and (orientation:landscape){.site-header{min-height:36px;height:36px;padding:0 .5rem}.site-actions .icon{height:32px}.site-actions clocked-menu{transform:scale(.8)}.shell{padding:4px 8px;gap:4px}.toolbar h1{font-size:20px}.toolbar .sub{font-size:10px}.toolbar button{padding:4px 8px;font-size:11px}.timer-setting select{padding:3px!important}.play{gap:4px}.score-section{flex-direction:row;gap:5px}.score-heading{flex-direction:column;min-width:80px;gap:1px}.score-heading strong{font-size:11px}.score-heading button{font-size:9px;padding:2px 4px}.team{padding:2px 5px;min-width:88px}.team input{font-size:10px}.score{font-size:19px}.team-controls button{font-size:9px;padding:1px 3px}.foot{min-height:15px;font-size:9px}.foot .clocked-brand__label{display:none}.board-bottom button{padding:3px 7px;font-size:10px}.category{font-size:clamp(8px,min(calc(11cqw / var(--cols)),calc(35cqh / (var(--rows) + .78))),19px)}}
+
+/* Align the wager controls by their input row, not by the field's total height. */
+.double-form{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+ grid-template-rows:auto clamp(44px,5.4dvh,58px) auto;
+ gap:8px 12px;align-items:center;justify-content:center;
+ width:min(720px,100%);max-width:100%;text-align:center;
+}
+.double-form>.field{display:contents}
+.double-form #doubleTeam,.double-form #doubleWager,.double-form>button{
+ height:100%;min-height:0;box-sizing:border-box;margin:0;align-self:stretch;
+ font-size:clamp(14px,1.45vw,18px);
+}
+.double-form label[for="doubleTeam"]{grid-column:1;grid-row:1}
+.double-form label[for="doubleWager"]{grid-column:2;grid-row:1}
+.double-form #doubleTeam{grid-column:1;grid-row:2}
+.double-form #doubleWager{grid-column:2;grid-row:2}
+.double-form #doubleMax{grid-column:2;grid-row:3;text-align:center;align-self:start}
+.double-form>button{grid-column:3;grid-row:2;white-space:nowrap;padding:0 18px}
+.double-form label{font-size:clamp(12px,1.2vw,15px);color:#ddd}
+.double-title{font-size:clamp(29px,min(8vw,13dvh),100px)}
+@media(max-width:550px) and (orientation:portrait){
+ .double-form{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 44px auto 44px auto 44px;width:min(340px,100%);gap:7px;text-align:left}
+ .double-form label[for="doubleTeam"]{grid-column:1;grid-row:1}
+ .double-form #doubleTeam{grid-column:1;grid-row:2}
+ .double-form label[for="doubleWager"]{grid-column:1;grid-row:3}
+ .double-form #doubleWager{grid-column:1;grid-row:4}
+ .double-form #doubleMax{grid-column:1;grid-row:5;text-align:left}
+ .double-form>button{grid-column:1;grid-row:6}
+ .double-panel{gap:12px;padding:2px 0}
+}
 </style>
 </head>
 <body>

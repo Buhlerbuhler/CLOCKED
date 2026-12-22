@@ -84,6 +84,79 @@ html:fullscreen body,body:fullscreen{height:100dvh;overflow:hidden}
 @media(max-width:420px){.site-actions #soundBtn{width:28px}.site-actions #fullscreen{width:28px}.site-tabs a,.site-tabs button{font-size:.61rem;padding:.3rem .2rem}.site-actions clocked-menu{flex-basis:32px;transform:scale(.8);transform-origin:right center}}
 
 #importDialog{width:min(740px,95vw)}.import-body{gap:0}.import-section{display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:15px 0;border-bottom:1px solid var(--line);width:100%}.import-section:first-child{padding-top:0}.import-section:last-child{border-bottom:0;padding-bottom:0}.import-section h3{font-size:16px;margin:0}.import-section .status{font-size:13px;line-height:1.5}.import-section textarea{font-family:inherit;width:100%;font-size:13px}.import-section .import-error{color:var(--red);font-weight:700}.import-section p.status:empty{display:none}
+
+/* BLACKOUT — a single cohesive dark game-show surface. */
+:root{
+  color-scheme:dark;
+  --yellow:#FED500;--ink:#F5F5F2;--paper:#232323;--muted:#A9A9A7;
+  --line:#3B3B3B;--bg:#151515;--green:#80D8A0;--red:#FF8585;
+  --tile:#222222;--category:#303030;--control:#292929;
+}
+html,body{background:var(--bg);color:var(--ink)}
+.site-header{background:#191919;border-bottom:1px solid var(--line)}
+.site-tabs a,.site-tabs button,.site-actions button{background:transparent;color:var(--ink)}
+.site-tabs a[aria-current=page]{background:var(--yellow);color:#151515}
+.site-tabs button:hover,.site-actions button:hover{background:#303030;filter:none}
+.site-tabs a:focus-visible,.site-tabs button:focus-visible,.site-actions button:focus-visible,
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{
+  outline:2px solid var(--yellow);outline-offset:2px
+}
+.toolbar h1{color:var(--ink);letter-spacing:-.045em;font-weight:800}
+.toolbar .sub{color:var(--muted)}
+button{background:var(--control);color:var(--ink);border-color:var(--line);border-radius:4px}
+button:hover:not(:disabled){filter:none;background:#393939}
+.primary{background:var(--yellow);border-color:var(--yellow);color:#151515}
+.primary:hover:not(:disabled){background:#FFE35C;color:#151515}
+.dark{background:#292929;color:var(--yellow);border-color:#66613F}
+.dark:hover:not(:disabled){background:#393729;border-color:var(--yellow)}
+.ghost{background:transparent}.danger{color:var(--red)}
+.switch{background:#1C1C1C;border-color:var(--line);border-radius:4px;padding:3px;gap:2px}
+.switch button{background:transparent;color:var(--muted);border-radius:2px}
+.switch .active{background:var(--yellow);color:#151515}
+.switch .active:hover:not(:disabled){background:#FFE35C;color:#151515}
+input:not(.team input),textarea,select{background:#1A1A1A;color:var(--ink);border-color:#4B4B4B;border-radius:4px}
+input::placeholder,textarea::placeholder{color:#8F8F8F}
+input[type=checkbox]{accent-color:var(--yellow)}
+.panel,.edit-cell,.save-row,.preset-card{background:var(--paper);border-color:var(--line);border-radius:4px}
+.edit-cell.filled{border-left-color:var(--yellow)}
+.edit-cell b{color:var(--yellow)}.edit-cell em{color:var(--green)}
+.board{gap:clamp(3px,.55dvh,5px)}
+.category{background:var(--category);color:#F5F5F2;border:1px solid #3A3A3A;border-radius:3px;letter-spacing:.01em;text-transform:uppercase;font-weight:800;font-size:clamp(9px,min(calc(10cqw / var(--cols)),calc(34cqh / (var(--rows) + .78))),23px)}
+.tile{background:var(--tile);border:1px solid #3F3F3F;border-radius:3px;color:var(--yellow);font-weight:900;transition:background .15s,border-color .15s,color .15s}
+.tile:hover:not(:disabled){background:#333124;border-color:var(--yellow);color:#FFE763}
+.tile:active:not(:disabled){background:var(--yellow);color:#151515}
+.tile.used,.tile.empty{background:#191919;border-color:#292929;color:#777;opacity:1;font-weight:600}
+.tile.used{color:#858585}
+.progress{background:#303030;border-radius:2px;height:4px}.progress div{background:var(--yellow)}
+.board-bottom #finalStart{color:var(--yellow);background:#202020;border-color:#56502C}
+.board-bottom #finalStart:hover:not(:disabled){background:#34301C;border-color:var(--yellow)}
+.score-section{border-top:1px solid #353535;padding-top:8px}
+.score-heading strong{color:#B5B5B5;font-size:11px;text-transform:uppercase;letter-spacing:.07em}
+.score-heading button{border-color:#3B3B3B;background:#242424}
+.teams{gap:5px}.team{background:#282828;border-color:#3B3B3B;border-radius:3px;padding:5px 7px}
+.team input{color:#D5D5D5;font-weight:700;text-transform:none}
+.score{color:#F5F5F2;font-weight:900}
+.team-controls button{background:#333;border-color:#444;color:#E6E6E6;border-radius:3px}
+.team-controls .remove{color:#B5B5B5}
+.team-controls button:hover:not(:disabled){background:#484848}
+.foot{color:#A1A1A1}.foot .clocked-brand__name{color:#FED500}.foot .clocked-brand__label{color:#D0D0D0}
+dialog{background:#202020;color:var(--ink);border:1px solid #484848;border-radius:6px;box-shadow:0 20px 80px #0009}
+dialog::backdrop{background:#000b}.dialog-head{background:#282828;border-color:#444}
+.dialog-head h2{letter-spacing:-.025em}
+.dialog-body .field label{color:#C4C4C4}
+.clue-dialog{background:#151515;color:#F5F5F2;border-color:#444}
+.clue-dialog .dialog-head{background:#282828;color:var(--yellow);border-bottom:2px solid var(--yellow)}
+.clue-dialog .dialog-head button{background:#303030;color:#F5F5F2;border-color:#555}
+.clue-dialog input,.clue-dialog select{color:#F5F5F2;background:#242424}
+.clue-dialog .status{color:#C4C4C4}
+.clue-dialog .timer.done{color:var(--red)}
+.award-group,.final-wagers .field{border-radius:4px;background:#252525;border-color:#494949}
+.wintext{color:var(--yellow)}
+.toast{background:#303030;border:1px solid #545454;color:#F5F5F2}
+#importDialog{overflow:hidden}.import-body{max-height:calc(94dvh - 75px)}
+@media(max-width:700px){.board{gap:3px}.score-section{padding-top:5px}.score-heading strong{font-size:10px}}
+@media(max-height:550px) and (orientation:landscape){.score-section{padding-top:3px}.team{padding:2px 5px}.category{font-size:clamp(8px,min(calc(10cqw / var(--cols)),calc(35cqh / (var(--rows) + .78))),19px)}}
+
 </style>
 </head>
 <body>

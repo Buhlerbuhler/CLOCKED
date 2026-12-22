@@ -157,6 +157,22 @@ dialog::backdrop{background:#000b}.dialog-head{background:#282828;border-color:#
 @media(max-width:700px){.board{gap:3px}.score-section{padding-top:5px}.score-heading strong{font-size:10px}}
 @media(max-height:550px) and (orientation:landscape){.score-section{padding-top:3px}.team{padding:2px 5px}.category{font-size:clamp(8px,min(calc(10cqw / var(--cols)),calc(35cqh / (var(--rows) + .78))),19px)}}
 
+
+/* Relax the Blackout typography; keep contrast, not heaviness. */
+body{font-weight:400}
+button,.site-tabs a,.site-tabs button,.site-actions button,.foot .clocked-help{font-weight:600}
+.toolbar h1{font-weight:600;letter-spacing:-.025em}
+.category{font-weight:600;letter-spacing:.005em}
+.tile{font-weight:600;letter-spacing:-.025em}
+.tile.used,.tile.empty{font-weight:400;letter-spacing:0}
+.score{font-weight:600;letter-spacing:-.02em}
+.team input,.score-heading strong{font-weight:500}
+.timer,.final-category,.wintext,.double-title{font-weight:650;letter-spacing:-.025em}
+.clue-copy,.clue-answer{font-weight:600;letter-spacing:-.015em}
+.dialog-head h2,.preset-card h3,.import-section h3{font-weight:600}
+.field label,.field .label,.checkline,.cat-input,.timer-setting,.award-group span,.final-wagers .field strong{font-weight:500}
+.edit-cell b,.save-row strong{font-weight:600}
+.foot .clocked-brand__name{font-weight:700}
 </style>
 </head>
 <body>

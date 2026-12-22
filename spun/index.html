@@ -56,8 +56,339 @@ function circle(r,color,x=0){c.beginPath();c.arc(x,0,r,0,7);c.fillStyle=color;c.
 c.translate(600,600);circle(598,'#555660');circle(593,'#25262d');circle(545,'#0c0d11');c.rotate(-Math.PI/2)
 values.forEach((v,i)=>{c.beginPath();c.moveTo(0,0);c.arc(0,0,537,-step/2,step/2);c.closePath();c.fillStyle=colors[i];c.fill();c.strokeStyle='#15161b';c.lineWidth=6;c.stroke();c.fillStyle=isNaN(v)?'white':'#17181c';c.font='bold '+(v==="BANKRUPT"?36:isNaN(v)?48:65)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(v,404,3);circle(10,'#fff6d6',568);c.rotate(step/2);circle(7,'#99999e',568);c.rotate(step/2)})
 circle(176,'#18191f');circle(164,'#515158');circle(157,'#1c1d21')
-const deck=[['Common phrase','A PIECE OF CAKE'],['In the classroom','PENCIL SHARPENER'],['Canada','NORTHERN LIGHTS'],['Science','THE WATER CYCLE'],['Common phrase','BREAK THE ICE'],['Ancient Egypt','THE GREAT SPHINX'],['Sports','A HAT TRICK'],['Food','MAPLE SYRUP'],['Geography','ROCKY MOUNTAINS'],['On the weekend','SLEEPING IN'],['Science','SOLAR ECLIPSE'],['Animals','GREAT GRAY OWL']]
-let scores=[0,0,0],t=0,n=1,used,phase,answer,angle=0,prize,index=0
+// Keep only built-in puzzle numbers on this device, never custom answers.
+function puzzleBag(items,key){
+ const storageKey='spun.v1.'+key
+ let queue=[],last=-1
+ try{
+  const state=JSON.parse(localStorage.getItem(storageKey))
+  if(state && state.size===items.length && Array.isArray(state.queue) &&
+     state.queue.every(i=>Number.isInteger(i)&&i>=0&&i<items.length) &&
+     new Set(state.queue).size===state.queue.length){
+    queue=state.queue;last=state.last
+  }
+ }catch{}
+ return function(){
+  if(!queue.length){
+   queue=items.map((_,i)=>i)
+   for(let i=queue.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[queue[i],queue[j]]=[queue[j],queue[i]]
+   }
+   const end=queue.length-1
+   if(queue[end]===last)[queue[0],queue[end]]=[queue[end],queue[0]]
+  }
+  last=queue.pop()
+  try{localStorage.setItem(storageKey,JSON.stringify({size:items.length,queue,last}))}catch{}
+  return items[last]
+ }
+}
+const deck=[
+  ["Common phrase","A PIECE OF CAKE"],
+  ["Common phrase","BREAK THE ICE"],
+  ["Common phrase","UNDER THE WEATHER"],
+  ["Common phrase","SPILL THE BEANS"],
+  ["Common phrase","BACK TO SQUARE ONE"],
+  ["Common phrase","HIT THE NAIL ON THE HEAD"],
+  ["Common phrase","A DROP IN THE BUCKET"],
+  ["Common phrase","THE BEST OF BOTH WORLDS"],
+  ["Common phrase","ONCE IN A BLUE MOON"],
+  ["Common phrase","OUT OF THE BLUE"],
+  ["Common phrase","HOLD YOUR HORSES"],
+  ["Common phrase","THE LAST STRAW"],
+  ["Common phrase","A BLESSING IN DISGUISE"],
+  ["Common phrase","CUT TO THE CHASE"],
+  ["Common phrase","BEAT AROUND THE BUSH"],
+  ["Common phrase","BARKING UP THE WRONG TREE"],
+  ["Common phrase","THE TIP OF THE ICEBERG"],
+  ["Common phrase","A SIGHT FOR SORE EYES"],
+  ["Common phrase","A FISH OUT OF WATER"],
+  ["Common phrase","BETTER LATE THAN NEVER"],
+  ["Common phrase","KEEP AN EYE ON IT"],
+  ["Common phrase","A RACE AGAINST TIME"],
+  ["Common phrase","READ BETWEEN THE LINES"],
+  ["Common phrase","A CHANGE OF HEART"],
+  ["Common phrase","GO THE EXTRA MILE"],
+  ["Common phrase","A WALK IN THE PARK"],
+  ["Common phrase","DOWN TO THE WIRE"],
+  ["Common phrase","ON THE SAME PAGE"],
+  ["Common phrase","A STORM IN A TEACUP"],
+  ["Common phrase","WHEN PIGS FLY"],
+  ["Things people say","ARE WE THERE YET"],
+  ["Things people say","WAIT A MINUTE"],
+  ["Things people say","GUESS WHAT HAPPENED"],
+  ["Things people say","THAT WAS CLOSE"],
+  ["Things people say","YOU HAVE GOT TO BE KIDDING"],
+  ["Things people say","SAVE ME A SEAT"],
+  ["Things people say","WHAT ARE THE ODDS"],
+  ["Things people say","BETTER LUCK NEXT TIME"],
+  ["Things people say","MEET ME HALFWAY"],
+  ["Things people say","TAKE IT OR LEAVE IT"],
+  ["At school","PENCIL SHARPENER"],
+  ["At school","THE LAST DAY OF SCHOOL"],
+  ["At school","SCHOOL SPIRIT WEEK"],
+  ["At school","FORGOT MY HOMEWORK"],
+  ["At school","THE SCIENCE FAIR"],
+  ["At school","SCHOOL PICTURE DAY"],
+  ["At school","THE LOST AND FOUND"],
+  ["At school","A SURPRISE QUIZ"],
+  ["At school","STUDENT COUNCIL"],
+  ["At school","YEARBOOK PHOTOS"],
+  ["Canada","NORTHERN LIGHTS"],
+  ["Canada","ROCKY MOUNTAINS"],
+  ["Canada","THE BAY OF FUNDY"],
+  ["Canada","NIAGARA FALLS"],
+  ["Canada","THE CANADIAN SHIELD"],
+  ["Canada","THE RIDEAU CANAL"],
+  ["Canada","PRINCE EDWARD ISLAND"],
+  ["Canada","THE GREAT LAKES"],
+  ["Canada","A MAPLE LEAF"],
+  ["Canada","PARLIAMENT HILL"],
+  ["Manitoba","LAKE WINNIPEG"],
+  ["Manitoba","THE RED RIVER"],
+  ["Manitoba","THE FORKS IN WINNIPEG"],
+  ["Manitoba","POLAR BEARS IN CHURCHILL"],
+  ["Manitoba","PRAIRIE SUNSETS"],
+  ["Manitoba","THE GOLDEN BOY"],
+  ["Manitoba","RIDING MOUNTAIN"],
+  ["Manitoba","THE WINNIPEG JETS"],
+  ["Manitoba","FIELDS OF CANOLA"],
+  ["Manitoba","GRAND BEACH"],
+  ["Science","THE WATER CYCLE"],
+  ["Science","SOLAR ECLIPSE"],
+  ["Science","THE FORCE OF GRAVITY"],
+  ["Science","A FOOD CHAIN"],
+  ["Science","THE SPEED OF LIGHT"],
+  ["Science","A CHEMICAL REACTION"],
+  ["Science","THE HUMAN SKELETON"],
+  ["Science","A MAGNETIC FIELD"],
+  ["Science","THE PERIODIC TABLE"],
+  ["Science","A BOLT OF LIGHTNING"],
+  ["Around the world","THE GREAT WALL OF CHINA"],
+  ["Around the world","THE EIFFEL TOWER"],
+  ["Around the world","THE AMAZON RIVER"],
+  ["Around the world","THE SAHARA DESERT"],
+  ["Around the world","THE LEANING TOWER OF PISA"],
+  ["Around the world","THE GRAND CANYON"],
+  ["Around the world","THE PACIFIC OCEAN"],
+  ["Around the world","THE NORTH POLE"],
+  ["Around the world","MOUNT EVEREST"],
+  ["Around the world","THE GREAT BARRIER REEF"],
+  ["Ancient history","THE GREAT SPHINX"],
+  ["Ancient history","THE PYRAMIDS OF GIZA"],
+  ["Ancient history","THE BANKS OF THE NILE"],
+  ["Ancient history","THE ROMAN EMPIRE"],
+  ["Ancient history","THE OLYMPIC GAMES"],
+  ["Ancient history","A CLAY TABLET"],
+  ["Ancient history","A GREEK TEMPLE"],
+  ["Ancient history","THE STONE AGE"],
+  ["Ancient history","THE SILK ROAD"],
+  ["Ancient history","THE FERTILE CRESCENT"],
+  ["Animals","GREAT GRAY OWL"],
+  ["Animals","A SCHOOL OF FISH"],
+  ["Animals","A PRIDE OF LIONS"],
+  ["Animals","A FLOCK OF GEESE"],
+  ["Animals","A PACK OF WOLVES"],
+  ["Animals","A HERD OF ELEPHANTS"],
+  ["Animals","A COLONY OF ANTS"],
+  ["Animals","A POD OF DOLPHINS"],
+  ["Animals","A SWARM OF BEES"],
+  ["Animals","A NEST OF ROBINS"],
+  ["Sports","A HAT TRICK"],
+  ["Sports","THE WINNING GOAL"],
+  ["Sports","A PHOTO FINISH"],
+  ["Sports","A PENALTY SHOT"],
+  ["Sports","THE FINAL WHISTLE"],
+  ["Sports","A HOME RUN"],
+  ["Sports","A SLAM DUNK"],
+  ["Sports","THE STARTING LINEUP"],
+  ["Sports","A HOLE IN ONE"],
+  ["Sports","A RELAY RACE"],
+  ["On the weekend","SLEEPING IN"],
+  ["On the weekend","RIDING MY BIKE"],
+  ["On the weekend","WALKING THE DOG"],
+  ["On the weekend","PLAYING VIDEO GAMES"],
+  ["On the weekend","GOING FOR A SWIM"],
+  ["On the weekend","BAKING COOKIES"],
+  ["On the weekend","BUILDING A FORT"],
+  ["On the weekend","HAVING A SLEEPOVER"],
+  ["On the weekend","WATCHING A MOVIE"],
+  ["On the weekend","PLAYING BOARD GAMES"],
+  ["Food and drink","MACARONI AND CHEESE"],
+  ["Food and drink","CHOCOLATE CHIP COOKIES"],
+  ["Food and drink","A SLICE OF PIZZA"],
+  ["Food and drink","PEANUT BUTTER AND JELLY"],
+  ["Food and drink","A GLASS OF LEMONADE"],
+  ["Food and drink","BREAKFAST FOR DINNER"],
+  ["Food and drink","ICE CREAM SANDWICH"],
+  ["Food and drink","GRILLED CHEESE SANDWICH"],
+  ["Food and drink","A BOWL OF CEREAL"],
+  ["Food and drink","HOT CHOCOLATE"],
+  ["In a story","ONCE UPON A TIME"],
+  ["In a story","HAPPILY EVER AFTER"],
+  ["In a story","A SECRET PASSAGE"],
+  ["In a story","A TALKING ANIMAL"],
+  ["In a story","A TREASURE MAP"],
+  ["In a story","A MAGIC SPELL"],
+  ["In a story","A HAUNTED CASTLE"],
+  ["In a story","A TWIST IN THE PLOT"],
+  ["In a story","A MYSTERIOUS STRANGER"],
+  ["In a story","A HIDDEN DOORWAY"],
+  ["Everyday mysteries","A MISSING SOCK"],
+  ["Everyday mysteries","WHO ATE THE LAST COOKIE"],
+  ["Everyday mysteries","WHERE ARE MY KEYS"],
+  ["Everyday mysteries","A PHONE WITH NO SIGNAL"],
+  ["Everyday mysteries","THE EMPTY MILK CARTON"],
+  ["Everyday mysteries","A SQUEAKY FLOORBOARD"],
+  ["Everyday mysteries","A TRAIL OF CRUMBS"],
+  ["Everyday mysteries","A NOISE UPSTAIRS"],
+  ["Everyday mysteries","A BROKEN PENCIL"],
+  ["Everyday mysteries","THE CASE OF THE LOST SHOE"],
+  ["Outdoor adventures","SETTING UP A TENT"],
+  ["Outdoor adventures","CAMPING UNDER THE STARS"],
+  ["Outdoor adventures","A HIKE IN THE WOODS"],
+  ["Outdoor adventures","PADDLING A CANOE"],
+  ["Outdoor adventures","BUILDING A SANDCASTLE"],
+  ["Outdoor adventures","FISHING OFF THE DOCK"],
+  ["Outdoor adventures","SKIPPING STONES"],
+  ["Outdoor adventures","A NIGHT BY THE FIRE"],
+  ["Outdoor adventures","A PICNIC IN THE PARK"],
+  ["Outdoor adventures","FOLLOWING A TRAIL"],
+  ["Pairs","SALT AND PEPPER"],
+  ["Pairs","THUNDER AND LIGHTNING"],
+  ["Pairs","BREAD AND BUTTER"],
+  ["Pairs","ARTS AND CRAFTS"],
+  ["Pairs","HIDE AND SEEK"],
+  ["Pairs","LOCK AND KEY"],
+  ["Pairs","BLACK AND WHITE"],
+  ["Pairs","POTS AND PANS"],
+  ["Pairs","PEACE AND QUIET"],
+  ["Pairs","TRIAL AND ERROR"]
+]
+const quickDeck=[
+  ["At school","LUNCH BREAK"],
+  ["At school","GYM CLASS"],
+  ["At school","SCHOOL BUS"],
+  ["At school","FIELD TRIP"],
+  ["At school","REPORT CARD"],
+  ["At school","BOOK FAIR"],
+  ["At school","GLUE STICK"],
+  ["At school","PENCIL CASE"],
+  ["At school","CLASS PHOTO"],
+  ["At school","MATH TEST"],
+  ["Food","FRENCH FRIES"],
+  ["Food","MAPLE SYRUP"],
+  ["Food","CHEESE PIZZA"],
+  ["Food","APPLE PIE"],
+  ["Food","TACO NIGHT"],
+  ["Food","FISH STICKS"],
+  ["Food","GARLIC BREAD"],
+  ["Food","BANANA SPLIT"],
+  ["Food","EGG ROLLS"],
+  ["Food","FRUIT SALAD"],
+  ["Winter","SNOW ANGEL"],
+  ["Winter","ICE RINK"],
+  ["Winter","SNOW DAY"],
+  ["Winter","SKI LIFT"],
+  ["Winter","WARM MITTENS"],
+  ["Winter","SNOW FORT"],
+  ["Winter","ICE FISHING"],
+  ["Winter","FROZEN LAKE"],
+  ["Winter","SNOW BOOTS"],
+  ["Winter","SLED RIDE"],
+  ["Animal","RIVER OTTER"],
+  ["Animal","BLUE WHALE"],
+  ["Animal","RED FOX"],
+  ["Animal","BALD EAGLE"],
+  ["Animal","TREE FROG"],
+  ["Animal","SEA TURTLE"],
+  ["Animal","BLACK BEAR"],
+  ["Animal","SNOWY OWL"],
+  ["Animal","GIANT PANDA"],
+  ["Animal","TIGER SHARK"],
+  ["In space","MILKY WAY"],
+  ["In space","FULL MOON"],
+  ["In space","RED PLANET"],
+  ["In space","SPACE SUIT"],
+  ["In space","BLACK HOLE"],
+  ["In space","NORTH STAR"],
+  ["In space","MOON ROCK"],
+  ["In space","SOLAR WIND"],
+  ["In space","DWARF PLANET"],
+  ["In space","SHOOTING STAR"],
+  ["Sports","ICE HOCKEY"],
+  ["Sports","FREE THROW"],
+  ["Sports","GOAL POST"],
+  ["Sports","END ZONE"],
+  ["Sports","TEAM CAPTAIN"],
+  ["Sports","BLUE LINE"],
+  ["Sports","TENNIS BALL"],
+  ["Sports","CORNER KICK"],
+  ["Sports","BATTING CAGE"],
+  ["Sports","SKI JUMP"],
+  ["Music","BASS GUITAR"],
+  ["Music","DRUM KIT"],
+  ["Music","LEAD SINGER"],
+  ["Music","ROCK BAND"],
+  ["Music","PIANO KEYS"],
+  ["Music","GUITAR PICK"],
+  ["Music","SHEET MUSIC"],
+  ["Music","HIGH NOTE"],
+  ["Music","SOUND CHECK"],
+  ["Music","DANCE FLOOR"],
+  ["On the map","HUDSON BAY"],
+  ["On the map","NEW YORK"],
+  ["On the map","SOUTH POLE"],
+  ["On the map","LAKE ERIE"],
+  ["On the map","HONG KONG"],
+  ["On the map","NOVA SCOTIA"],
+  ["On the map","COSTA RICA"],
+  ["On the map","MOUNT FUJI"],
+  ["On the map","RED SEA"],
+  ["On the map","NEW ZEALAND"],
+  ["In nature","PINE TREE"],
+  ["In nature","OAK LEAF"],
+  ["In nature","SAND DUNE"],
+  ["In nature","CORAL REEF"],
+  ["In nature","BIRD NEST"],
+  ["In nature","RAIN FOREST"],
+  ["In nature","TIDAL POOL"],
+  ["In nature","ROCK GARDEN"],
+  ["In nature","OCEAN WAVE"],
+  ["In nature","WILD ROSE"],
+  ["At the movies","BUTTERED POPCORN"],
+  ["At the movies","BIG SCREEN"],
+  ["At the movies","MOVIE TICKET"],
+  ["At the movies","FILM CREW"],
+  ["At the movies","STUNT DOUBLE"],
+  ["At the movies","FRONT ROW"],
+  ["At the movies","SOUND EFFECTS"],
+  ["At the movies","ACTION SCENE"],
+  ["At the movies","END CREDITS"],
+  ["At the movies","PLOT TWIST"],
+  ["Common phrase","ON THIN ICE"],
+  ["Common phrase","EASY AS PIE"],
+  ["Common phrase","IN A PICKLE"],
+  ["Common phrase","NO SWEAT"],
+  ["Common phrase","HANG IN THERE"],
+  ["Common phrase","FAIR PLAY"],
+  ["Common phrase","JUST IN CASE"],
+  ["Common phrase","ALL EARS"],
+  ["Common phrase","TIME FLIES"],
+  ["Common phrase","TOUCH WOOD"],
+  ["Weather","SUMMER STORM"],
+  ["Weather","HEAT WAVE"],
+  ["Weather","COLD FRONT"],
+  ["Weather","CLEAR SKIES"],
+  ["Weather","HEAVY RAIN"],
+  ["Weather","GUSTY WINDS"],
+  ["Weather","DENSE FOG"],
+  ["Weather","STORM CLOUDS"],
+  ["Weather","LIGHT BREEZE"],
+  ["Weather","RAIN SHOWER"]
+]
+const regularPuzzle=puzzleBag(deck,'regular'),shortPuzzle=puzzleBag(quickDeck,'short')
+let scores=[0,0,0],t=0,n=1,used,phase,answer,angle=0,prize
 const vowel=l=>'AEIOU'.includes(l),letters=s=>s.toUpperCase().replace(/[^A-Z]/g,'')
 function start([category,a]){answer=a;phase='ready';used='';$('#cat').textContent=category;render('Spin the wheel to get started')}
 function render(message){
@@ -77,13 +408,13 @@ S.onclick=()=>{phase='spin';render('Spinning…');let i=Math.floor(Math.random()
 B.onclick=()=>{phase='vowel';render('Choose a vowel for 250 points')}
 function modal(html,label,fn){$('#body').innerHTML=html;$('#ok').textContent=label;$('#cancel').hidden=!fn;$('#form').onsubmit=e=>{e.preventDefault();if(fn&&fn()===false)return;D.close()};D.showModal()}
 $('#cancel').onclick=()=>D.close()
-function advance(){t=(t+1)%scores.length;n++;index=(index+1)%deck.length;start(deck[index])}
+function advance(){t=(t+1)%scores.length;n++;start(regularPuzzle())}
 A.onclick=()=>{if(phase==='done'){if(lastQuick!==n)return enter(true,n%2===1);return advance()}if(phase==='vowel'){phase='ready';return render('Spin or solve the puzzle')}modal('<h2>Solve the puzzle</h2><label>Your answer<input autofocus required autocomplete=off id=attempt></label>','Check answer',()=>{let a=letters($('#attempt').value);if(!a)return false;a===letters(answer)?win():pass('Incorrect answer')})}
-$('#setup').onclick=()=>{modal('<h2>New game</h2><label>Teams<select id=count>'+[1,2,3,4].map(k=>'<option '+(k===scores.length?'selected':'')+'>'+k+'</option>').join('')+'</select></label><label>Opening puzzle<select id=choice><option>Random puzzle</option><option>Custom puzzle</option></select></label><div hidden id=custom><label>Category<input id=category maxlength=32 placeholder="Common phrase"></label><label>Secret phrase<input type=password autocomplete=off id=secret maxlength=32></label>Use English letters and spaces, up to 10 letters per word.</div><p>Starting a new game clears all scores.</p>','Start game',()=>{let custom=$('#choice').selectedIndex,a=$('#secret').value.trim().toUpperCase().replace(/ +/g,' ');if(custom&&!/^[A-Z]{1,10}( [A-Z]{1,10})*$/.test(a)){$('#secret').setCustomValidity('Enter a phrase with 1 to 10 letters per word.');$('#secret').reportValidity();return false}index=(index+1+Math.floor(Math.random()*(deck.length-1)))%deck.length;leave();lastQuick=0;scores=Array(+$('#count').value).fill(0);t=0;n=1;start(custom?[$('#category').value.trim()||'Mystery phrase',a]:deck[index])});$('#choice').onchange=()=>{$('#custom').hidden=!$('#choice').selectedIndex;$('#secret').setCustomValidity('')};$('#secret').oninput=e=>e.target.setCustomValidity('')}
-$('#help').onclick=()=>modal('<h2>How to play</h2><p>Spin, then choose a consonant. Each match earns the amount on the wheel. A hit keeps your turn.</p><p>Instead of spinning, buy a vowel for 250 points or solve for a 500-point bonus. Revealing the last letter also solves the puzzle.</p><p>A miss, wrong solution or PASS ends your turn. BANKRUPT also clears your team’s score. Scores carry into the next round.</p><p>Toss-up and Speed round alternate between regular puzzles. You can also start either from the top of the board.</p><p>In Toss-up, press a team number to buzz in as letters appear. A wrong answer locks that team out for this puzzle.</p><p>In Speed round, choose one letter before time runs out. A hit gives your team three seconds to start solving. Press Space to enter the answer. Both modes award 1,000 points for solving.</p><p>Use Space to spin and letter keys to guess. New game lets you set the teams and a secret opening phrase.</p>','Got it')
+$('#setup').onclick=()=>{modal('<h2>New game</h2><label>Teams<select id=count>'+[1,2,3,4].map(k=>'<option '+(k===scores.length?'selected':'')+'>'+k+'</option>').join('')+'</select></label><label>Opening puzzle<select id=choice><option>Random puzzle</option><option>Custom puzzle</option></select></label><div hidden id=custom><label>Category<input id=category maxlength=32 placeholder="Common phrase"></label><label>Secret phrase<input type=password autocomplete=off id=secret maxlength=32></label>Use English letters and spaces, up to 10 letters per word.</div><p>Starting a new game clears all scores.</p>','Start game',()=>{let custom=$('#choice').selectedIndex,a=$('#secret').value.trim().toUpperCase().replace(/ +/g,' ');if(custom&&!/^[A-Z]{1,10}( [A-Z]{1,10})*$/.test(a)){$('#secret').setCustomValidity('Enter a phrase with 1 to 10 letters per word.');$('#secret').reportValidity();return false}leave();lastQuick=0;scores=Array(+$('#count').value).fill(0);t=0;n=1;start(custom?[$('#category').value.trim()||'Mystery phrase',a]:regularPuzzle())});$('#choice').onchange=()=>{$('#custom').hidden=!$('#choice').selectedIndex;$('#secret').setCustomValidity('')};$('#secret').oninput=e=>e.target.setCustomValidity('')}
+$('#help').onclick=()=>modal('<h2>How to play</h2><p>Spin, then choose a consonant. Each match earns the amount on the wheel. A hit keeps your turn.</p><p>Instead of spinning, buy a vowel for 250 points or solve for a 500-point bonus. Revealing the last letter also solves the puzzle.</p><p>A miss, wrong solution or PASS ends your turn. BANKRUPT also clears your team’s score. Scores carry into the next round.</p><p>There are 180 regular puzzles and 120 shorter puzzles. Each set shuffles when you finish it.</p><p>Toss-up and Speed round alternate between regular puzzles. You can also start either from the top of the board.</p><p>In Toss-up, press a team number to buzz in as letters appear. A wrong answer locks that team out for this puzzle.</p><p>In Speed round, choose one letter before time runs out. A hit gives your team three seconds to start solving. Press Space to enter the answer. Both modes award 1,000 points for solving.</p><p>Use Space to spin and letter keys to guess. New game lets you set the teams and a secret opening phrase.</p>','Got it')
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{out.textContent='Use your browser’s fullscreen control.'}}
-const quickDeck=[['At school','LUNCH BREAK'],['Food','FRENCH FRIES'],['Winter','SNOW ANGEL'],['Animal','RIVER OTTER'],['In space','MILKY WAY'],['Sport','ICE HOCKEY'],['Music','BASS GUITAR'],['On the map','HUDSON BAY'],['In nature','PINE TREE'],['At the movies','BUTTERED POPCORN'],['Common phrase','ON THIN ICE'],['Weather','SUMMER STORM']]
-let fast=false,playing=false,finished=false,autoNext=false,qt=0,qi=0,lastQuick=0,q,order,shown,remaining,duration=5,previous,loop,message
+
+let fast=false,playing=false,finished=false,autoNext=false,qt=0,lastQuick=0,q,order,shown,remaining,duration=5,previous,loop,message
 let toss,locked,called,stage,limit,paused
 const call=$('#call'),skip=$('#skip'),dial=$('#dial'),pad=$('#lettersPad')
 for(let row of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']){
@@ -93,7 +424,7 @@ for(let row of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']){
 function enter(auto,isToss){
  clearInterval(loop);autoNext=auto;toss=isToss;fast=true;playing=finished=paused=false;message=out.textContent
  qt=phase==='done'?(t+1)%scores.length:t
- let [topic,phrase]=quickDeck[qi++%quickDeck.length];q=phrase
+ let [topic,phrase]=shortPuzzle();q=phrase
  locked=new Set();called=new Set();shown=new Set();order=[...q].map((x,i)=>i).filter(i=>q[i]!==' ')
  for(let i=order.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
  $('#topic').textContent=topic;$('#fast').hidden=false;$('section').hidden=true;$('#modes').hidden=true
@@ -189,5 +520,5 @@ document.onkeydown=e=>{
  }
  if(e.key===' '){e.preventDefault();S.click()}else if(/^[a-z]$/i.test(e.key))$('#key'+e.key.toUpperCase()).click()
 }
-start(deck[0])
+start(regularPuzzle())
 </script></html>

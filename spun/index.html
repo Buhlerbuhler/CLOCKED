@@ -31,11 +31,21 @@ dialog{background:#1c1d22;color:white;border:1px solid #444;border-radius:18px;p
 @media(max-width:550px){.site-header{padding:.25rem .5rem;min-height:52px;height:auto}.site-tabs,.site-actions,#modes{gap:0}.site-tabs a,.site-tabs button{font-size:.66rem;padding:.4rem .25rem}.site-actions .icon{width:32px}}
 @media(max-width:420px){.site-tabs a,.site-tabs button{font-size:.61rem;padding:.3rem .2rem}.site-actions .icon{width:28px;padding:0}}
 @media(max-height:550px) and (orientation:landscape){.site-header{min-height:36px;height:auto;padding:0 .5rem}.site-actions .icon{height:32px}}
+.teamFields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.teamFields label{margin:0;font-size:14px;min-width:0}
+.teamFields input{padding:10px}
+.score .numbers{display:flex;flex-direction:column;text-align:right;flex:none}
+.score .numbers small{margin:3px 0 0;font-size:clamp(11px,1vw,15px);letter-spacing:0;text-transform:none}
+.score .identity{min-width:0}
+#turn,#msg,#notice,dialog h2{overflow-wrap:anywhere}
+@media(max-width:900px){.score{flex-direction:column;gap:6px;text-align:center;padding:9px 3px}.score .numbers{text-align:center}.score .numbers small{font-size:11px}}
+@media(max-width:620px){.site-header{height:auto;min-height:52px;padding:.3rem .5rem}.site-tabs{gap:0}}
 </style>
 <header class="site-header">
   <nav class="site-tabs" aria-label="Games">
     <a href="/spun/" aria-current="page">SPUN</a>
     <button id=setup>NEW GAME</button>
+    <button id=teams>TEAM NAMES</button>
     <div id=modes><button id=toss>TOSS-UP</button><button id=quick>SPEED ROUND</button></div>
   </nav>
   <div class="site-actions"><button class="icon" id=help aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3q-1 .5-1 2m0 3h.01"/></svg></button>
@@ -388,26 +398,57 @@ const quickDeck=[
   ["Weather","RAIN SHOWER"]
 ]
 const regularPuzzle=puzzleBag(deck,'regular'),shortPuzzle=puzzleBag(quickDeck,'short')
-let roundPoints=[]
+let roundPoints=[],names=[],regularStatus='',specialStatus=''
+const team=i=>names[i]||'Team '+(i+1)
+const possessive=i=>team(i)+(/s$/i.test(team(i))?'’':'’s')
+const safeName=i=>team(i).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const displayStatus=s=>s.replace(/\bTeam ([1-4])\b/g,(_,number)=>team(number-1))
+const nameFields='<div class="teamFields">'+[0,1,2,3].map(i=>'<label id="slot'+i+'">Team '+(i+1)+'<input id="name'+i+'" maxlength="20" autocomplete="off" placeholder="Team '+(i+1)+'"></label>').join('')+'</div>'
+function showNames(count){
+ for(let i=0;i<4;i++)$('#slot'+i).hidden=i>=count
+}
+function fillNames(){
+ showNames(scores.length)
+ for(let i=0;i<4;i++)$('#name'+i).value=names[i]||''
+}
+function saveNames(count){
+ names=Array.from({length:count},(_,i)=>$('#name'+i).value.trim())
+}
+$('#teams').onclick=()=>{
+ modal('<h2>Team names</h2>'+nameFields,'Save names',()=>{
+  saveNames(scores.length)
+  if(fast)paint(specialStatus);else render(regularStatus)
+ })
+ fillNames()
+}
 let scores=[0,0,0],t=0,n=1,used,phase,answer,angle=0,prize
 const vowel=l=>'AEIOU'.includes(l),letters=s=>s.toUpperCase().replace(/[^A-Z]/g,'')
 function changeRoundScore(delta){
- scores[t]+=delta
  roundPoints[t]+=delta
 }
 function start([category,a]){roundPoints=scores.map(()=>0);answer=a;phase='ready';used='';$('#cat').textContent=category;render('Spin the wheel to get started')}
 function render(message){
-$('#toss').disabled=$('#quick').disabled=phase==='spin';out.textContent=message;$('#round').textContent='Round '+String(n).padStart(2,'0');$('#turn').textContent='Team '+(t+1)+(phase==='done'?' solved it':"’s turn")
-$('footer').innerHTML=scores.map((v,i)=>'<div class="score '+(t===i?'active':'')+'"><div><small>'+(t===i?(phase==='done'?'Solved':'Playing'):'Score')+'</small>Team '+(i+1)+'</div><strong>'+v.toLocaleString('en-CA')+'</strong></div>').join('')
+$('#toss').disabled=$('#quick').disabled=phase==='spin';regularStatus=message;out.textContent=displayStatus(message);$('#round').textContent='Round '+String(n).padStart(2,'0');$('#turn').textContent=phase==='done'?team(t)+' solved it':possessive(t)+' turn'
+$('footer').innerHTML=scores.map((v,i)=>{
+ const label=t===i?(phase==='done'?'Solved':'Playing'):'Team '+(i+1)
+ return '<div class="score '+(t===i?'active':'')+'"><div class="identity"><small>'+(i!==t?'Total':label)+'</small>'+safeName(i)+'</div><div class="numbers"><strong aria-label="Total '+v+'">'+v.toLocaleString('en-CA')+'</strong><small>Round '+roundPoints[i].toLocaleString('en-CA')+'</small></div></div>'
+}).join('')
 let lines=[''];for(let w of answer.split(' ')){let j=lines.length-1;if(lines[j].length+w.length>10)lines.push(w);else lines[j]=(lines[j]+' '+w).trim()}
 $('#tiles').innerHTML=lines.map(line=>'<div class=line>'+line.split(' ').map(w=>'<div class=word>'+[...w].map(l=>'<span class=tile>'+((phase==='done'||used.includes(l)||!letters(l))?l:'')+'</span>').join('')+'</div>').join('')+'</div>').join('')
 let remain=[...letters(answer)].filter(l=>!used.includes(l))
-S.disabled=phase!=='ready'||!remain.some(l=>!vowel(l));B.disabled=phase!=='ready'||scores[t]<250||!remain.some(vowel);A.disabled=phase==='spin';A.textContent=phase==='done'?'Next round':phase==='vowel'?'Cancel vowel':'Solve puzzle'
+S.disabled=phase!=='ready'||!remain.some(l=>!vowel(l));B.disabled=phase!=='ready'||roundPoints[t]<250||!remain.some(vowel);A.disabled=phase==='spin';A.textContent=phase==='done'?'Next round':phase==='vowel'?'Cancel vowel':'Solve puzzle'
 document.querySelectorAll('#keys button').forEach(b=>{let l=b.textContent;b.className=used.includes(l)?'used':'';b.disabled=!!b.className||phase!==(vowel(l)?'vowel':'letter')})
 }
 function pass(m){t=(t+1)%scores.length;phase='ready';render(m+' · Team '+(t+1)+' plays next')}
-function win(){changeRoundScore(500);phase='done';render('Team '+(t+1)+' solved it! +500 points')}
-function guess(l){let v=vowel(l);if(v)changeRoundScore(-250);used+=l;let hits=answer.split(l).length-1;if(!hits)return pass('No '+l);let gain=v?0:prize*hits;changeRoundScore(gain);phase='ready';if([...letters(answer)].every(x=>used.includes(x)))return win();render(hits+' × '+l+(v?' · Vowel bought':' · +'+gain+' points')+([...letters(answer)].some(x=>!vowel(x)&&!used.includes(x))?' · Spin again':scores[t]>=250?' · Buy a vowel or solve':' · Solve the puzzle'))}
+function win(){
+ if(phase==='done')return
+ const award=roundPoints[t]+500
+ scores[t]+=award
+ roundPoints.fill(0)
+ phase='done'
+ render('Team '+(t+1)+' solved it! +'+award.toLocaleString('en-CA')+' including the 500 bonus')
+}
+function guess(l){let v=vowel(l);if(v&&roundPoints[t]<250)return;if(v)changeRoundScore(-250);used+=l;let hits=answer.split(l).length-1;if(!hits)return pass('No '+l);let gain=v?0:prize*hits;changeRoundScore(gain);phase='ready';if([...letters(answer)].every(x=>used.includes(x)))return win();render(hits+' × '+l+(v?' · Vowel bought':' · +'+gain+' points')+([...letters(answer)].some(x=>!vowel(x)&&!used.includes(x))?' · Spin again':roundPoints[t]>=250?' · Buy a vowel or solve':' · Solve the puzzle'))}
 for(let row of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']){let d=document.createElement('div');$('#keys').append(d);for(let l of row){let b=document.createElement('button');b.textContent=l;b.id='key'+l;b.onclick=()=>guess(l);d.append(b)}}
 S.onclick=()=>{phase='spin';render('Spinning…');let i=Math.floor(Math.random()*16);prize=values[i];angle+=1800+((360-i*22.5-angle%360)%360);cv.style.transform='rotate('+angle+'deg)';$('#setup').disabled=true;setTimeout(()=>{$('#setup').disabled=false;if(prize==='PASS')return pass('Pass');if(prize==='BANKRUPT'){const loss=Math.max(0,roundPoints[t]);changeRoundScore(-loss);return pass(loss?'Bankrupt! Lost '+loss.toLocaleString('en-CA')+' this round':'Bankrupt! No round points lost')}phase='letter';render(prize+' points per match · Pick a consonant')},3650)}
 B.onclick=()=>{phase='vowel';render('Choose a vowel for 250 points')}
@@ -415,8 +456,8 @@ function modal(html,label,fn){$('#body').innerHTML=html;$('#ok').textContent=lab
 $('#cancel').onclick=()=>D.close()
 function advance(){t=(t+1)%scores.length;n++;start(regularPuzzle())}
 A.onclick=()=>{if(phase==='done'){if(lastQuick!==n)return enter(true,n%2===1);return advance()}if(phase==='vowel'){phase='ready';return render('Spin or solve the puzzle')}modal('<h2>Solve the puzzle</h2><label>Your answer<input autofocus required autocomplete=off id=attempt></label>','Check answer',()=>{let a=letters($('#attempt').value);if(!a)return false;a===letters(answer)?win():pass('Incorrect answer')})}
-$('#setup').onclick=()=>{modal('<h2>New game</h2><label>Teams<select id=count>'+[1,2,3,4].map(k=>'<option '+(k===scores.length?'selected':'')+'>'+k+'</option>').join('')+'</select></label><label>Opening puzzle<select id=choice><option>Random puzzle</option><option>Custom puzzle</option></select></label><div hidden id=custom><label>Category<input id=category maxlength=32 placeholder="Common phrase"></label><label>Secret phrase<input type=password autocomplete=off id=secret maxlength=32></label>Use English letters and spaces, up to 10 letters per word.</div><p>Starting a new game clears all scores.</p>','Start game',()=>{let custom=$('#choice').selectedIndex,a=$('#secret').value.trim().toUpperCase().replace(/ +/g,' ');if(custom&&!/^[A-Z]{1,10}( [A-Z]{1,10})*$/.test(a)){$('#secret').setCustomValidity('Enter a phrase with 1 to 10 letters per word.');$('#secret').reportValidity();return false}leave();lastQuick=0;scores=Array(+$('#count').value).fill(0);t=0;n=1;start(custom?[$('#category').value.trim()||'Mystery phrase',a]:regularPuzzle())});$('#choice').onchange=()=>{$('#custom').hidden=!$('#choice').selectedIndex;$('#secret').setCustomValidity('')};$('#secret').oninput=e=>e.target.setCustomValidity('')}
-$('#help').onclick=()=>modal('<h2>How to play</h2><p>Spin, then choose a consonant. Each match earns the amount on the wheel. A hit keeps your turn.</p><p>Instead of spinning, buy a vowel for 250 points or solve for a 500-point bonus. Revealing the last letter also solves the puzzle.</p><p>A miss, wrong solution or PASS ends your turn. BANKRUPT ends your turn and removes only your net winnings from this regular puzzle. Earlier rounds and special round prizes are safe.</p><p>There are 180 regular puzzles and 120 shorter puzzles. Each set shuffles when you finish it.</p><p>Toss-up and Speed round alternate between regular puzzles. You can also start either from the top of the board.</p><p>In Toss-up, press a team number to buzz in as letters appear. A wrong answer locks that team out for this puzzle.</p><p>In Speed round, choose one letter before time runs out. A hit gives your team three seconds to start solving. Press Space to enter the answer. Both modes award 1,000 points for solving.</p><p>Use Space to spin and letter keys to guess. New game lets you set the teams and a secret opening phrase.</p>','Got it')
+$('#setup').onclick=()=>{modal('<h2>New game</h2><label>Teams<select id=count>'+[1,2,3,4].map(k=>'<option '+(k===scores.length?'selected':'')+'>'+k+'</option>').join('')+'</select></label>'+nameFields+'<label>Opening puzzle<select id=choice><option>Random puzzle</option><option>Custom puzzle</option></select></label><div hidden id=custom><label>Category<input id=category maxlength=32 placeholder="Common phrase"></label><label>Secret phrase<input type=password autocomplete=off id=secret maxlength=32></label>Use English letters and spaces, up to 10 letters per word.</div><p>Starting a new game clears all scores.</p>','Start game',()=>{let custom=$('#choice').selectedIndex,a=$('#secret').value.trim().toUpperCase().replace(/ +/g,' ');if(custom&&!/^[A-Z]{1,10}( [A-Z]{1,10})*$/.test(a)){$('#secret').setCustomValidity('Enter a phrase with 1 to 10 letters per word.');$('#secret').reportValidity();return false}saveNames(+$('#count').value);leave();lastQuick=0;scores=Array(+$('#count').value).fill(0);t=0;n=1;start(custom?[$('#category').value.trim()||'Mystery phrase',a]:regularPuzzle())});fillNames();$('#count').onchange=()=>showNames(+$('#count').value);$('#choice').onchange=()=>{$('#custom').hidden=!$('#choice').selectedIndex;$('#secret').setCustomValidity('')};$('#secret').oninput=e=>e.target.setCustomValidity('')}
+$('#help').onclick=()=>modal('<h2>How to play</h2><p>Spin, then choose a consonant. Each match earns the amount on the wheel. A hit keeps your turn.</p><p>Only the solving team adds its remaining round points and the 500-point bonus to its total. Everyone starts the next puzzle at zero round points. Choose Team Names to rename teams without resetting scores.</p><p>Instead of spinning, buy a vowel for 250 round points or solve for a 500-point bonus. Revealing the last letter also solves the puzzle.</p><p>A miss, wrong solution or PASS ends your turn. BANKRUPT ends your turn and removes only your net winnings from this regular puzzle. Earlier rounds and special round prizes are safe.</p><p>There are 180 regular puzzles and 120 shorter puzzles. Each set shuffles when you finish it.</p><p>Toss-up and Speed round alternate between regular puzzles. You can also start either from the top of the board.</p><p>In Toss-up, press a team number to buzz in as letters appear. A wrong answer locks that team out for this puzzle.</p><p>In Speed round, choose one letter before time runs out. A hit gives your team three seconds to start solving. Press Space to enter the answer. Both modes award 1,000 points for solving.</p><p>Use Space to spin and letter keys to guess. New game lets you set the teams and a secret opening phrase.</p>','Got it')
 $('#full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{out.textContent='Use your browser’s fullscreen control.'}}
 
 let fast=false,playing=false,finished=false,autoNext=false,qt=0,lastQuick=0,q,order,shown,remaining,duration=5,previous,loop,message
@@ -427,7 +468,7 @@ for(let row of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM']){
  for(let l of row){let b=document.createElement('button');b.textContent=l;b.onclick=()=>pick(l);d.append(b)}
 }
 function enter(auto,isToss){
- clearInterval(loop);autoNext=auto;toss=isToss;fast=true;playing=finished=paused=false;message=out.textContent
+ clearInterval(loop);autoNext=auto;toss=isToss;fast=true;playing=finished=paused=false;message=regularStatus
  qt=phase==='done'?(t+1)%scores.length:t
  let [topic,phrase]=shortPuzzle();q=phrase
  locked=new Set();called=new Set();shown=new Set();order=[...q].map((x,i)=>i).filter(i=>q[i]!==' ')
@@ -441,13 +482,13 @@ function enter(auto,isToss){
 }
 function timer(next,seconds){stage=next;remaining=limit=seconds*1000;previous=performance.now()}
 function paint(m){
- $('#notice').textContent=m
- $('#turn').textContent=finished?'Round over':toss?'All teams':'Team '+(qt+1)+'’s turn'
+ specialStatus=m;$('#notice').textContent=displayStatus(m)
+ $('#turn').textContent=finished?'Round over':toss?'All teams':possessive(qt)+' turn'
  let buzzing=toss&&playing
  $('footer').innerHTML=scores.map((v,i)=>{
  let tag=buzzing?'button':'div',off=locked.has(i)
  let label=finished?'Score':toss?(off?'Out':buzzing?'Buzz · '+(i+1):'Ready'):i===qt?'Playing':'Score'
- return '<'+tag+' class="score '+(!toss&&!finished&&i===qt?'active':'')+'" '+(buzzing&&(off||paused)?'disabled':'')+'><div><small>'+label+'</small>Team '+(i+1)+'</div><strong>'+v.toLocaleString('en-CA')+'</strong></'+tag+'>'
+ return '<'+tag+' class="score '+(!toss&&!finished&&i===qt?'active':'')+'" '+(buzzing&&(off||paused)?'disabled':'')+'><div><small>'+label+'</small>'+safeName(i)+'</div><strong>'+v.toLocaleString('en-CA')+'</strong></'+tag+'>'
  }).join('')
  document.querySelectorAll('footer button').forEach((b,i)=>b.onclick=()=>buzz(i))
  let i=0
@@ -491,7 +532,7 @@ function tick(){
  if(!remaining){if(toss)reveal();else nextQuick('Time’s up')}
 }
 function guessNow(){
- modal('<h2>Team '+(qt+1)+'’s guess</h2><label>Enter the spoken answer<input id=said required autofocus autocomplete=off></label><p>Play pauses while you type.</p>','Check answer',()=>{
+ modal('<h2>Guess from '+safeName(qt)+'</h2><label>Enter the spoken answer<input id=said required autofocus autocomplete=off></label><p>Play pauses while you type.</p>','Check answer',()=>{
  let a=letters($('#said').value);if(!a)return false
  if(a===letters(q))return endQuick(true)
  if(!toss)return nextQuick('Incorrect')

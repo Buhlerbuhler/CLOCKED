@@ -423,10 +423,12 @@ main { position:relative;display:block;padding:10px; }
 #resultStep { color:var(--geo-green); }
 #nextButton { flex-shrink:0; }
 @media(max-height:750px) { .score-box{padding:8px}.total-score{font-size:28px}.sidebar{gap:7px;padding:12px} }
+main{height:calc(100dvh - 104px)}@media(max-width:800px){main{height:calc(100dvh - 104px)}}body>.clocked-brand,body>.clocked-help{color:#111}.sidebar{bottom:44px}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@800&display=swap">
 <link rel="stylesheet" href="/assets/clocked-brand.css">
 <script defer src="/assets/clocked-menu.js"></script>
+<link rel="stylesheet" href="/assets/clocked-help.css">
 </head>
 
 <body>
@@ -548,10 +550,11 @@ main { position:relative;display:block;padding:10px; }
       <button class="submit-button" type="button" onclick="resetGame()">PLAY AGAIN</button>
     </div>
 
-    <footer class="footer"><div class="clocked-brand"><span class="clocked-brand__name">CLOCKED</span><span class="clocked-brand__label">CLASSTOOLS</span></div></footer>
+    
 
   </aside>
 </main>
+<div class="clocked-brand clocked-brand--fixed"><span class="clocked-brand__name">CLOCKED</span><span class="clocked-brand__label">CLASSTOOLS</span></div>
 
 <script>
 
@@ -869,5 +872,6 @@ function resetGame(){
 window.addEventListener("resize",()=>{map.invalidateSize();viewer?.resize();});
 resetGame();
 </script>
+<button class="clocked-help" type="button" data-clocked-help aria-haspopup="dialog" aria-controls="clocked-instructions">HOW TO</button><dialog class="clocked-help-dialog" id="clocked-instructions" aria-labelledby="clocked-instructions-title"><h2 id="clocked-instructions-title">HOW TO</h2><ol><li>Look around the historical scene. Use visual clues to work out where and when you are.</li><li>Choose Make a Guess, then place a pin on the map and select a year.</li><li>Submit your guess and read the explanation before continuing to the next scene.</li></ol><form method="dialog"><button>GOT IT</button></form></dialog>
 </body>
 </html>

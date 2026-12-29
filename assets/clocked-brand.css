@@ -43,3 +43,55 @@
     font-size: .44rem;
   }
 }
+
+/* CLOCKED site chrome — Timer is the reference. */
+.clocked-brand--fixed { border: 0; padding: 0; text-transform: uppercase; }
+.clocked-brand--fixed .clocked-brand__name { font-weight: 900; }
+.clocked-brand--fixed .clocked-brand__label { font-weight: 700; }
+.clocked-help { text-transform: uppercase; }
+.math-header, .geo-header, .morph-header, .site-header, #app > header.top {
+  padding: 1rem 1rem 0; align-items: flex-start; justify-content: space-between;
+  border: 0; box-shadow: none; min-height: 60px; box-sizing: border-box;
+}
+.math-header__tabs, .geo-header__tabs, .morph-header nav, .site-tabs, #app > header.top .tool-nav {
+  display: flex; align-items: center; gap: .3rem; flex-wrap: wrap;
+}
+.math-header .math-header__tab, .geo-header .geo-header__tab, .morph-header .morph-tab,
+.site-header .site-tabs a, .site-header .site-tabs button, #app > header.top .tool-tab {
+  font: 800 .72rem/1.2 Inter, Arial, Helvetica, sans-serif;
+  letter-spacing: .03em; padding: .2rem .38rem; border: 0; min-height: 0;
+  text-transform: uppercase; text-decoration: none; border-radius: 4px;
+}
+.site-header { background: transparent; color: inherit; height: auto; }
+.site-header .site-actions { align-items: center; flex: none; gap: .25rem; }
+.site-header .site-tabs a:not([aria-current="page"]), .site-header .site-tabs button { background: transparent; color: inherit; }
+.site-header .site-tabs a[aria-current="page"] { background: #fed500; color: #171717; }
+.site-header .site-tabs .game-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem; padding-left: .5rem; border-left: 1px solid #555; }
+.site-header .site-actions .icon { border: 0; background: transparent; color: inherit; width: 36px; height: 44px; padding: 0; }
+.site-header .site-actions clocked-menu { transform: none; flex-basis: 44px; }
+.clocked-brand--fixed, .clocked-help { z-index: 4000; }
+.clocked-help-dialog { width: min(520px, calc(100% - 2rem)); max-height: 85dvh; overflow: auto; padding: 1.25rem; background: #faf9f3; color: #171717; border: 2px solid #171717; border-radius: 8px; font: 400 1rem/1.5 Inter, Arial, sans-serif; text-align: left; }
+.clocked-help-dialog::backdrop { background: #0009; }
+.clocked-help-dialog h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+.clocked-help-dialog li + li { margin-top: .5rem; }
+.clocked-help-dialog button { color: #fff; background: #171717; border: 0; border-radius: 4px; padding: .5rem .75rem; font-weight: 800; }
+@media (max-width: 700px) {
+  .math-header, .geo-header, .morph-header, .site-header, #app > header.top {
+    padding: .6rem .6rem 0; gap: .15rem; min-height: 54px;
+  }
+  .math-header .math-header__tab, .geo-header .geo-header__tab, .morph-header .morph-tab,
+  .site-header .site-tabs a, .site-header .site-tabs button, #app > header.top .tool-tab {
+    font-size: .64rem; padding: .18rem .32rem;
+  }
+  .site-header .site-tabs .game-tools { border-left: 0; padding-left: 0; flex-basis: 100%; }
+}
+@media (pointer: coarse) {
+  .math-header .math-header__tab, .geo-header .geo-header__tab, .morph-header .morph-tab,
+  .site-header .site-tabs a, .site-header .site-tabs button, #app > header.top .tool-tab {
+    display: inline-flex; align-items: center; min-height: 42px;
+  }
+}
+@media print { .clocked-brand--fixed, .clocked-help { display: none !important; } }
+
+/* Keep the two-line wordmark free of any rules or borders. */
+.clocked-brand__name,.clocked-brand__label{border:0;text-decoration:none}

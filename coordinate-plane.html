@@ -131,10 +131,13 @@ dialog li { margin-bottom: 10px; line-height: 1.45; }
   main, footer { width: calc(100% - 20px); }
   .graph-toolbar, .graph-footer { padding-inline: 9px; }
 }
+footer{min-height:44px}.clocked-help{color:#111}
 </style>
 <link rel="icon" type="image/svg+xml" href="/assets/clocked-icon.svg">
 <link rel="stylesheet" href="/assets/clocked-math-header.css">
 <script defer src="/assets/clocked-menu.js"></script>
+<link rel="stylesheet" href="/assets/clocked-brand.css">
+<link rel="stylesheet" href="/assets/clocked-help.css">
 </head>
 <body>
 <header class="math-header">
@@ -244,8 +247,8 @@ dialog li { margin-bottom: 10px; line-height: 1.45; }
 </main>
 
 <footer>
-  <a href="/">CLOCKED | CLASSTOOLS</a>
-  <button id="help-open">How to</button>
+  <div class="clocked-brand clocked-brand--fixed"><span class="clocked-brand__name">CLOCKED</span><span class="clocked-brand__label">CLASSTOOLS</span></div>
+  <button id="help-open" class="clocked-help" type="button" aria-haspopup="dialog" aria-controls="help">HOW TO</button>
 </footer>
 <dialog id="help" aria-labelledby="help-title">
   <h2 id="help-title">How to use the coordinate plane</h2>

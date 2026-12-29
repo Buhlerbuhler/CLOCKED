@@ -1,8 +1,8 @@
 (() => {
   const sections = [
     ['Class tools', [['Timer, Names & Groups', '/'], ['Locked', '/locked.html'], ['Bracketed', '/bracketed.html'], ['Drafted', '/drafted.html']]],
-    ['Math', [['Balanced', '/math.html'], ['Number Line', '/integer.html'], ['Fraction Helper', '/fractions.html']]],
-    ['Social Studies', [['Map Quiz', '/map.html'], ['When / Where', '/eras.html'], ['Timeline', '/timeline.html']]],
+    ['Math', [['Balanced', '/math.html'], ['Number Line', '/integer.html'], ['Fractions', '/fractions.html'], ['Coordinate Plane', '/coordinate-plane.html']]],
+    ['Social Studies', [['Map Quiz', '/map.html'], ['Then', '/eras.html'], ['Timeline', '/timeline.html']]],
     ['Games', [['Bookended', '/bookended.html'], ['Jeopardy', '/jeopardy/'], ['SPUN', '/spun/']]],
     ['ELA', [['World Builder', '/worldbuilder.html'], ['Morphemes', '/morph.html']]],
   ];
@@ -28,10 +28,10 @@
           button:focus-visible, a:focus-visible { outline: 2px solid #679fff; outline-offset: 2px; }
           nav {
             box-sizing: border-box; position: fixed; inset: auto; margin: 0;
-            width: min(270px, calc(100vw - 16px)); overflow: auto;
+            width: min(302px, calc(100vw - 16px)); overflow: auto;
             padding: 10px; border: 1px solid #555; border-radius: 6px;
             background: #171717; color: white; box-shadow: 0 10px 28px #0004;
-            font: 700 14px/1.25 system-ui, sans-serif;
+            font: 700 14px/1.25 system-ui, sans-serif; text-transform: uppercase;
           }
           ul { list-style: none; padding: 0; margin: 0; }
           ul + p { margin-top: 10px; border-top: 1px solid #555; padding-top: 10px; }
@@ -96,4 +96,8 @@
   }
 
   customElements.define('clocked-menu', ClockedMenu);
+  document.querySelectorAll('[data-clocked-help]').forEach(button => {
+    const dialog = document.getElementById(button.getAttribute('aria-controls'));
+    if (dialog) button.addEventListener('click', () => dialog.showModal());
+  });
 })();

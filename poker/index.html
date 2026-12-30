@@ -131,11 +131,29 @@ footer{min-height:52px;color:var(--accent)}
 .light footer{color:var(--ink)}
 footer .clocked-help{text-decoration:none}
 footer .clocked-help:hover{text-decoration:underline}
+.resumes{margin-top:1.3rem;display:flex;justify-content:center;flex-wrap:wrap;gap:1rem}
+.settings{width:min(100%,470px)}
+.invitation,.dealbar{display:flex;align-items:center;justify-content:center;gap:1.25rem;flex-wrap:wrap}
+.qr{width:clamp(155px,min(22vw,30vh),340px);border-radius:6px}
+.invitation h2{font-size:clamp(30px,4.8vw,85px);font-weight:900;letter-spacing:.04em}
+.invitation small,.dealbar b,#level{color:var(--accent)}
+.light .invitation small,.light .dealbar b,.light #level{color:inherit}
+#level{font-size:.82rem;font-weight:800;letter-spacing:.04em}
+#level:not(:empty){margin-top:6px}
+.dealbar button{padding:.6rem .95rem;font-size:.83rem}
+#seconds{font-variant-numeric:tabular-nums}
+@media(max-width:900px){
+ .invitation{gap:10px}
+ .felt.lobby{width:95%;height:auto;min-height:0;border-radius:18px;display:flex;flex-wrap:wrap;padding:20px;justify-content:center;gap:8px;margin:12px auto}
+ .lobby .seat{position:static;transform:none;order:2;width:44%}
+ .lobby .invitation{width:100%}
+}
+
 </style>
 <link rel="stylesheet" href="https://clock-ed.ca/assets/clocked-help.css">
 <header><nav><span class=tab>Poker</span></nav><div id=info></div>
 <div class=utilities><button title="Invert colours" aria-label="Invert colours" onclick="invert()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor"/></svg></button><button title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
-<dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. On each phone, open the same page, tap Join table and enter the six-digit code.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. When betting is closed by an all-in, hands turn over. Percentages estimate your share of the main pot, splitting ties. Preflop uses 5,000 simulated boards. Side pots pay separately. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
+<dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. Scan the QR code or open Join table and enter the six-digit code. To reconnect, reopen Poker in the same browser profile and select Resume. Keep browser data and cookies enabled. The host can pause automatic dealing between hands.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. When betting is closed by an all-in, hands turn over. Percentages estimate your share of the main pot, splitting ties. Preflop uses 5,000 simulated boards. Side pots pay separately. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
 <p id=msg role=status></p><main id=app></main><footer><div class="clocked-brand clocked-brand--fixed"><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><button class="clocked-help mini" type="button" onclick="document.getElementById('guide').showModal()">HOW TO</button></footer>
 <script>
 function invert(){document.documentElement.classList.toggle('light')}
@@ -163,6 +181,8 @@ const live=p=>!p.fold,able=p=>live(p)&&p.chips>0,funded=p=>p.chips>0
 function pay(p,n){n=Math.min(p.chips,n);p.chips-=n;p.bet+=n;p.total+=n;g.pot+=n}
 function deal(){
  let P=g.players,N=P.filter(funded).length;if(N<2||g.turn>=0)return
+ g.nextAt=0
+ if(g.minutes){if(!g.started)g.started=Date.now();g.level=levelFor(g);g.bb=g.base*2**g.level}
  deck=Array.from({length:52},(_,i)=>i);for(let i=51;i;i--){let j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
  holes={};g.hand++;g.stage='Preflop';g.board=[];g.last='Blinds posted';g.result='';g.reveal={};g.running=false;g.odds={};g.best={};g.payout={};g.dealer=next(g.dealer,funded);g.high=g.min=g.bb
  for(let p of P){p.fold=!p.chips;p.bet=p.total=0;p.at=-1;if(!p.fold)holes[p.id]=[deck.pop(),deck.pop()]}
@@ -214,6 +234,7 @@ function revealStep(){
 }
 let timer
 function afterRender(){
+ clocks(g,true)
  clearTimeout(timer)
  if(g.running){
   timer=setTimeout(()=>{
@@ -289,13 +310,1380 @@ function end(){
   }
  }
  g.result=L.filter(p=>wins[p.id]).map(p=>winner(p)+' '+wins[p.id]+(values[p.id]?' · '+types[Math.floor(values[p.id]/15**5)]:'')).join(' / ')
+ if(mode==='demo'&&!P[0].chips)g.paused=true;
+ if(g.delay&&!g.paused&&P.filter(funded).length>1)g.nextAt=Date.now()+g.delay*1000
  g.stage=L.length>1?'Showdown':'Hand over';g.turn=-1;g.pot=0;P.forEach(p=>p.bet=0)
 }
-function home(){show(`<small>No-limit Texas Hold’em</small><h1 aria-label="Poker">P<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="currentColor"/><circle cx="50" cy="50" r="43" fill="none" stroke="var(--bg)" stroke-width="13" stroke-dasharray="12 15.018"/><circle cx="50" cy="50" r="32" stroke="var(--bg)" fill="none" stroke-width="2"/><path fill="var(--bg)" d="M50 25C45 36 29 42 29 54C29 66 43 69 48 60L43 73H57L52 60C57 69 71 66 71 54C71 42 55 36 50 25Z"/></svg>KER</h1><div class=choices><button class=go onclick="setup()">Host table</button><button onclick="join()">Join table</button><button onclick="practice()">Practice</button></div>`)}
-function setup(){show(`<div class=box><h2>Host a table</h2><p>Use your TV or laptop. Join separately on your phone.</p><label>Starting chips<select id=stack><option>1000</option><option selected>2000</option><option>5000</option></select></label><label>Blinds<select id=blind><option value=10>5 / 10</option><option value=20 selected>10 / 20</option><option value=50>25 / 50</option></select></label><button class=go onclick="this.disabled=true;host()">Create room</button><button onclick="location.reload()">Back</button></div>`)}
-function join(){show(`<form class=box onsubmit="event.preventDefault();enter()"><h2>Join table</h2><input id=room inputmode=numeric required pattern="[0-9]{6}" maxlength=6 placeholder="6-digit room code"><input id=nick maxlength=14 required pattern="[A-Za-z0-9 ]{1,14}" placeholder="Name (letters and numbers)"><button class=go>Take a seat</button><button type=button onclick="location.reload()">Back</button></form>`)}
-function practice(){document.body.className='demo';mode='demo';init(2000,20);['You','Jules','Sam','Alex'].forEach((n,i)=>add(i?'bot'+i:'me',n));start()}
-function start(){deal();publish()}
+/* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT License.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+*/
+const QRCode=(()=>{const cache={},modules={
+'./QR8bitByte':function(module,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+},
+'./QRBitBuffer':function(module,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+},
+'./QRErrorCorrectLevel':function(module,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+},
+'./QRMaskPattern':function(module,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+},
+'./QRMath':function(module,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+},
+'./QRMode':function(module,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+},
+'./QRPolynomial':function(module,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+},
+'./QRRSBlock':function(module,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+},
+'./QRUtil':function(module,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+},
+'./index':function(module,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+},
+};function require(k){if(!cache[k]){let m=cache[k]={exports:{}};modules[k](m,require)}return cache[k].exports}return require('./index')})();
+const resumeKey=role=>'clocked.poker.v2.'+role
+function saved(role){try{return JSON.parse(localStorage.getItem(resumeKey(role)))}catch{return null}}
+function remember(role,data){try{localStorage.setItem(resumeKey(role),JSON.stringify(data))}catch{note('Storage unavailable. Keep this tab open to stay connected.')}}
+function forget(role){if(saved(role)?.code===code)try{localStorage.removeItem(resumeKey(role))}catch{}}
+function validRoom(value){return typeof value==='string'&&/^[1-9][0-9]{5}$/.test(value)}
+function resumeButtons(){
+ return ['host','phone'].map(role=>{
+  let last=saved(role)
+  return validRoom(last?.code)?`<button class="mini" onclick="resume('${role}')">Resume ${role==='host'?'table':'seat'} · ${last.code}</button>`:''
+ }).join('')
+}
+function launch(){
+ let room=typeof location==='undefined'?null:new URLSearchParams(location.search).get('room')
+ if(!validRoom(room))return home()
+ if(saved('phone')?.code===room)return resume('phone')
+ join();$('room').value=room;$('nick').focus()
+}
+let qrCache={}
+function qr(room){
+ if(qrCache[room])return qrCache[room]
+ let q=new QRCode(4,3)
+ q.addData('https://clock-ed.ca/poker/?room='+room);q.make()
+ let n=q.getModuleCount(),d=''
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x))d+='M'+x+' '+y+'h1v1h-1z'
+ return qrCache[room]=`<svg role="img" aria-label="Scan to join room ${room}" class="qr" viewBox="-4 -4 ${n+8} ${n+8}" shape-rendering="crispEdges"><rect x="-4" y="-4" width="${n+8}" height="${n+8}" fill="white"/><path fill="black" d="${d}"/></svg>`
+}
+let countdown,levelClock,releaseLock
+async function hostLock(){
+ if(!navigator.locks)return
+ await new Promise((ok,no)=>navigator.locks.request('clocked-poker-'+code,{ifAvailable:true},lock=>{
+  if(!lock)return no(Error('This table is already open in another tab.'))
+  return new Promise(done=>{releaseLock=done;ok()})
+ }).catch(no))
+}
+function listenHost(){
+ window.onbeforeunload=e=>{e.preventDefault();e.returnValue=''}
+ for(let listen of [F.onChildAdded,F.onChildChanged])listen(path('inbox'),s=>receive(s.key,s.val()),fail)
+}
+async function resume(role){
+ if(busy)return
+ let last=saved(role)
+ if(!validRoom(last?.code))return home()
+ if(role==='phone'){join();$('room').value=last.code;$('nick').value=last.name;return enter(true)}
+ busy=true;mode='host';code=last.code
+ try{
+  await connect()
+  if(uid!==last.uid)throw Error('Use the original host browser profile.')
+  await hostLock()
+  let t=(await F.get(path('table'))).val()
+  if(!t){forget('host');throw Error('This room is closed.')}
+  let record=(await F.get(path('hands/'+uid+'/dealer'))).val()
+  if(!record)throw Error('No dealer backup for this table.')
+  let data=JSON.parse(record)
+  if(data.g.rev!==t.rev)throw Error('Table changed. Try resuming again.')
+  g=data.g;holes=data.holes;deck=data.deck
+  if(g.nextAt){
+   g.nextAt=Date.now()+g.delay*1000
+   await publish(true)
+   if(busy)return
+  }else{busy=false;table();afterRender()}
+  listenHost()
+ }catch(e){releaseLock?.();busy=false;home();note(e.message)}
+}
+function levelFor(t,now=Date.now()){
+ if(!t.minutes||!t.started)return 0
+ let cap=Math.ceil(Math.log2(Math.max(1,t.stack*t.players.length/t.base)))
+ return Math.min(cap,Math.max(0,Math.floor((now-t.started)/(60000*t.minutes))))
+}
+function levelText(t){
+ if(!t.minutes)return ''
+ if(!t.started)return 'Blinds double every '+t.minutes+' min'
+ let now=Date.now(),next=levelFor(t,now)
+ if(next>t.level){let b=t.base*2**next;return 'Next hand · '+b/2+' / '+b}
+ let remaining=Math.max(0,Math.ceil((t.started+(t.level+1)*t.minutes*60000-now)/1000))
+ return 'Level '+(t.level+1)+' · '+(levelFor(t,now+86400000)===next?'Max blinds':'Next level '+Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0'))
+}
+function clocks(t,host){
+ clearInterval(host?countdown:levelClock)
+ function update(){
+  let clock=$('level'),time=$('seconds')
+  if(clock)clock.textContent=levelText(t)
+  if(t.nextAt){
+   let seconds=Math.max(0,Math.ceil((t.nextAt-Date.now())/1000))
+   if(time)time.textContent=seconds
+   if(host&&!seconds&&!busy&&t===g&&t.result&&!t.paused){clearInterval(countdown);start()}
+  }
+ }
+ if(t.minutes||t.nextAt){
+  if(host)countdown=setInterval(update,250)
+  else levelClock=setInterval(update,250)
+  update()
+ }
+}
+function dealBar(){
+ if(!g.hand||!g.delay)return '<button class=go onclick="start()">'+(g.hand?'Deal next hand':'Deal first hand')+'</button>'
+ return `<div class=dealbar><b>${g.paused?'Auto deal paused':'Next hand in <span id=seconds>'+g.delay+'</span>s'}</b><button onclick="toggleAuto()">${g.paused?'Resume':'Pause'}</button><button class=go onclick="start()">Deal now</button></div>`
+}
+async function toggleAuto(){
+ if(busy||!g.result)return
+ g.paused=!g.paused;g.nextAt=g.paused?0:Date.now()+g.delay*1000
+ await publish(true)
+}
+
+function home(){show(`<small>No-limit Texas Hold’em</small><h1 aria-label="Poker">P<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="currentColor"/><circle cx="50" cy="50" r="43" fill="none" stroke="var(--bg)" stroke-width="13" stroke-dasharray="12 15.018"/><circle cx="50" cy="50" r="32" stroke="var(--bg)" fill="none" stroke-width="2"/><path fill="var(--bg)" d="M50 25C45 36 29 42 29 54C29 66 43 69 48 60L43 73H57L52 60C57 69 71 66 71 54C71 42 55 36 50 25Z"/></svg>KER</h1><div class=choices><button class=go onclick="setup()">Host table</button><button onclick="join()">Join table</button><button onclick="practice()">Practice</button></div><div class=resumes>${resumeButtons()}</div>`)}
+function setup(){show(`<div class="box settings"><h2>Host a table</h2><p>Use your TV or laptop. Join separately on your phone.</p><label>Starting chips<select id=stack><option>1000</option><option selected>2000</option><option>5000</option></select></label><label>Blinds<select id=blind><option value=10>5 / 10</option><option value=20 selected>10 / 20</option><option value=50>25 / 50</option></select></label><label>Next hand<select id=delay><option value=8>Automatic · 8 seconds</option><option value=5>Automatic · 5 seconds</option><option value=15>Automatic · 15 seconds</option><option value=0>Manual</option></select></label><label>Game mode<select id=minutes><option value=0>Fixed blinds</option><option value=10>Tournament · 10 min levels</option><option value=5>Tournament · 5 min levels</option><option value=15>Tournament · 15 min levels</option><option value=20>Tournament · 20 min levels</option></select></label><p>In tournaments, blinds double at the start of the next hand after each level.</p><button class=go onclick="this.disabled=true;host()">Create room</button><button onclick="location.reload()">Back</button></div>`)}
+function join(){show(`<form class=box onsubmit="event.preventDefault();enter()"><h2>Join table</h2><input id=room inputmode=numeric required pattern="[0-9]{6}" maxlength=6 placeholder="6-digit room code"><input id=nick maxlength=14 required pattern="[A-Za-z0-9 ]{1,14}" placeholder="Name (letters and numbers)"><button class=go>Take a seat</button><button type=button onclick="location.href=location.pathname">Back</button></form>`)}
+function practice(){document.body.className='demo';mode='demo';init(2000,20);g.delay=8;g.base=20;['You','Jules','Sam','Alex'].forEach((n,i)=>add(i?'bot'+i:'me',n));start()}
+function start(){if(busy||g.running||g.turn>=0||g.players.filter(funded).length<2)return;clearInterval(countdown);deal();publish()}
 function table(){
  $('info').innerHTML=mode==='demo'?'Practice · <button class=mini onclick="location.reload()">Exit</button>':'Room &nbsp;<b style="font-size:24px;letter-spacing:3px">'+code+'</b> <button class=mini onclick="closeTable()">End room</button>'
  let P=g.players,N=P.length,a=P[g.turn],can=P.filter(funded).length>=2
@@ -305,7 +1693,7 @@ function table(){
  let cut=Math.ceil(P.length/2)
  let bank=arr=>'<div class=bank>'+arr.join('')+'</div>'
  let subtitle=g.running?(g.board.length?'Main pot equity':'Estimated main pot equity'):a?a.name+' to act':Object.keys(g.best||{}).length>1?'Select a winner to see their five cards':g.last
- show(`<div class="table ${showing?'showdown':''}"><small>HAND ${g.hand} &nbsp; / &nbsp; BLINDS ${g.bb/2} / ${g.bb} &nbsp; / &nbsp; ${g.stage.toUpperCase()}</small><div class=felt>${showing?bank(seats.slice(cut)):seats.join('')}${g.hand?`<div class=pot>${g.pot?'Pot '+g.pot:g.stage}</div>${cards(g.board,5)}<b>${subtitle}</b>`:`<small>JOIN ON YOUR PHONE</small><h2 style="font-size:clamp(28px,7vw,100px);letter-spacing:6px">${code}</h2><b>${N} / 8 seated</b><p>Open this page and tap Join table</p>`}${showing?bank(seats.slice(0,cut)):''}</div><div class=result>${g.running?'All in · '+g.stage:g.result||g.last}</div>${g.running?'':a?mode==='demo'&&a.id===uid?'<div class=box>'+controls(g,a,holes[uid])+'</div>':mode==='demo'?cards(holes[uid]):'<button class=mini onclick="forceFold()">Fold absent player</button>':can?'<button class=go onclick="this.disabled=true;start()">Deal '+(g.hand?'next hand':'first hand')+'</button>':g.hand?'<h2>'+winner(P.find(funded))+' the table</h2><button onclick="resetGame()">Play again</button>':'Waiting for at least two players'}</div>`)
+ show(`<div class="table ${showing?'showdown':''}"><small>HAND ${g.hand} &nbsp; / &nbsp; BLINDS ${g.bb/2} / ${g.bb} &nbsp; / &nbsp; ${g.stage.toUpperCase()}</small><div id=level></div><div class="felt ${g.hand?'':'lobby'}">${showing?bank(seats.slice(cut)):seats.join('')}${g.hand?`<div class=pot>${g.pot?'Pot '+g.pot:g.stage}</div>${cards(g.board,5)}<b>${subtitle}</b>`:`<div class=invitation>${qr(code)}<div><small>Scan to join</small><h2>${code}</h2><p>clock-ed.ca/poker</p><br><b>${N} / 8 seated</b></div></div>`}${showing?bank(seats.slice(0,cut)):''}</div><div class=result>${g.running?'All in · '+g.stage:g.result||g.last}</div>${g.running?'':a?mode==='demo'&&a.id===uid?'<div class=box>'+controls(g,a,holes[uid])+'</div>':mode==='demo'?cards(holes[uid]):'<button class=mini onclick="forceFold()">Fold absent player</button>':can?dealBar():g.hand?'<h2>'+winner(P.find(funded))+' the table</h2><button onclick="resetGame()">Play again</button>':'Waiting for at least two players'}</div>`)
  if(showing){
   let winners=Object.keys(g.best)
   if(winners.length)focusWinner(winners[0])
@@ -320,8 +1708,8 @@ function table(){
   }
  }
 }
-async function closeTable(){if(!busy&&confirm('End this game and delete room data?')){busy=true;try{clearTimeout(timer);await F.remove(path(''));window.onbeforeunload=null;location.reload()}catch(e){busy=false;fail(e)}}}
-function resetGame(){let P=g.players;init(g.stack,g.bb);P.forEach(p=>add(p.id,p.name));publish()}
+async function closeTable(){if(!busy&&confirm('End this game and delete room data?')){busy=true;try{clearTimeout(timer);clearInterval(countdown);await F.remove(path(''));forget('host');forget('phone');window.onbeforeunload=null;location.reload()}catch(e){busy=false;fail(e)}}}
+function resetGame(){let P=g.players,{delay,minutes,base,rev}=g;init(g.stack,base||g.bb);Object.assign(g,{delay:delay||0,minutes:minutes||0,base:base||g.bb,rev});P.forEach(p=>add(p.id,p.name));publish()}
 function forceFold(){let p=g.players[g.turn];if(!busy&&confirm('Fold '+p.name+'?')&&act(p.id,'fold',0,g.rev))publish()}
 function controls(t,p,h){
  let {can,min,max}=limits(t,p),cost=Math.min(t.high-p.bet,p.chips),lo=Math.min(min,max)
@@ -331,7 +1719,8 @@ function phone(){
  let t=view,p=t?.players?.find(p=>p.id===uid);if(!p)return
  $('info').textContent='Room '+code
  let h=own?.hand===t.hand?own.cards:[],a=t.players[t.turn]
- show(`<div class=box><small>${t.stage} · Pot ${t.pot} · Bet ${p.bet}</small>${cards(t.board||[],5)}<h2>${t.running?(p.fold?'Folded':'All in · '+t.odds[uid]+' main pot equity'):t.result||(!t.hand?'Waiting for the deal':p.fold?'Folded':a===p?'Your turn':a?a.name+' to act':'Hand over')}</h2>${t.hand&&!h.length&&!p.fold?'Dealing…':controls(t,p,h)}<p>${t.last}</p></div>`)
+ show(`<div class=box><small>${t.stage} · Blinds ${t.bb/2}/${t.bb} · Pot ${t.pot} · Bet ${p.bet}</small>${cards(t.board||[],5)}<h2>${t.running?(p.fold?'Folded':'All in · '+t.odds[uid]+' main pot equity'):t.result||(!t.hand?'Waiting for the deal':p.fold?'Folded':a===p?'Your turn':a?a.name+' to act':'Hand over')}</h2>${t.hand&&!h.length&&!p.fold?'Dealing…':controls(t,p,h)}<p>${t.last}</p><div id=level></div>${t.nextAt?'<p>Next hand in <span id=seconds></span>s</p>':t.paused?'<p>Auto deal paused</p>':''}</div>`)
+ clocks(t,false)
 }
 async function move(action,n=0){
  let t=mode==='demo'?g:view,p=t.players[t.turn]
@@ -350,11 +1739,10 @@ async function connect(){
 }
 function fail(e){note('Connection failed. Check Anonymous sign-in and database rules. '+e.message)}
 async function host(){
- mode='host';init(+$('stack').value,+$('blind').value)
- try{await connect();code=String(100000+rand(900000));await F.set(path('owner'),uid);await publish()
- window.onbeforeunload=e=>{e.preventDefault();e.returnValue=''}
- for(let listen of [F.onChildAdded,F.onChildChanged])listen(path('inbox'),s=>receive(s.key,s.val()),fail)
- }catch(e){setup();fail(e)}
+ mode='host';init(+$('stack').value,+$('blind').value);Object.assign(g,{base:g.bb,delay:+$('delay').value,minutes:+$('minutes').value})
+ try{await connect();code=String(100000+rand(900000));await hostLock();await F.set(path('owner'),uid);await publish()
+ if(!busy)listenHost()
+ }catch(e){releaseLock?.();setup();fail(e)}
 }
 let queue=[]
 async function receive(id,v){
@@ -369,31 +1757,41 @@ async function drain(){
  }else if(act(id,m.action,m.n,m.rev))await publish()
  }
 }
-async function publish(){
+async function publish(controlsOnly=false){
  g.rev++;if(mode==='demo'){
- table();afterRender();let a=g.players[g.turn];if(a&&a.id!==uid)setTimeout(()=>{if(act(a.id,g.high-a.bet>200&&rand(2)?'fold':'call',0,g.rev))publish()},650);return
+ table();if(controlsOnly)clocks(g,true);else afterRender();let a=g.players[g.turn];if(a&&a.id!==uid)setTimeout(()=>{if(act(a.id,g.high-a.bet>200&&rand(2)?'fold':'call',0,g.rev))publish()},650);return
  }
  busy=true
- try{await F.update(path(''),{table:g,hands:Object.fromEntries(Object.entries(holes).map(([id,cards])=>[id,{cards,hand:g.hand}]))});table();afterRender();busy=false;drain()}
- catch(e){fail(e)}
+ try{
+  let hands=Object.fromEntries(Object.entries(holes).map(([id,cards])=>[id,{cards,hand:g.hand}]))
+  // Only the authenticated host can read this child under the existing private hand rules.
+  hands[uid]={...hands[uid],dealer:JSON.stringify({g,deck,holes})}
+  await F.update(path(''),{table:g,hands})
+  remember('host',{code,uid})
+  table();busy=false
+  if(controlsOnly)clocks(g,true);else afterRender()
+  drain()
+ }catch(e){fail(e)}
 }
 function send(m){return F.set(path('inbox/'+uid),JSON.stringify({...m,nonce:rand(10000000)}))}
-async function enter(){
+async function enter(returning=false){
  if(busy)return
  busy=true;mode='phone';code=$('room').value;let name=$('nick').value.trim()
  try{
  if(!name)throw Error('Enter a name.')
  await connect()
  let t=(await F.get(path('table'))).val()
- if(!t)throw Error('Room not found.')
+ if(!t){forget('phone');throw Error('Room not found.')}
  let seated=t.players?.some(p=>p.id===uid)
+ if(returning&&!seated){forget('phone');throw Error('Seat unavailable. Use the original browser profile.')}
  if(!seated&&(t.hand||t.players?.length>=8))throw Error('Table in progress or full.')
  if(!seated&&t.players?.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Choose another name.')
  if(!seated)await send({action:'join',name})
+ if(typeof history!=='undefined'&&location.search)history.replaceState(null,'',location.pathname)
  show('<div class=box>Waiting for the host…<button onclick="location.reload()">Try again</button></div>')
- F.onValue(path('table'),s=>{view=s.val();if(view)phone();else show('<h2>Room closed</h2><button onclick="location.reload()">Home</button>')},fail)
+ F.onValue(path('table'),s=>{view=s.val();if(view){let seat=view.players?.find(p=>p.id===uid);if(seat)remember('phone',{code,name:seat.name});phone()}else{clearInterval(levelClock);forget('phone');show('<h2>Room closed</h2><button onclick="location.reload()">Home</button>')}},fail)
  F.onValue(path('hands/'+uid),s=>{own=s.val();phone()},fail)
  }catch(e){note(e.message);busy=false}
 }
-home()
+launch()
 </script></html>

@@ -2,7 +2,7 @@
   const sections = [
     ['Class tools', [['Timer, Names & Groups', '/'], ['Locked', '/locked.html'], ['Bracketed', '/bracketed.html'], ['Drafted', '/drafted.html']]],
     ['Math', [['Balanced', '/math.html'], ['Number Line', '/integer.html'], ['Fractions', '/fractions.html'], ['Coordinate Plane', '/coordinate-plane.html']]],
-    ['Social Studies', [['Map Quiz', '/map.html'], ['Then', '/eras.html'], ['Timeline', '/timeline.html']]],
+    ['Social Studies', [['Map Quiz', '/map.html'], ['Then', '/eras.html'], ['Origins', '/origins/']]],
     ['Games', [['Bookended', '/bookended.html'], ['Jeopardy', '/jeopardy/'], ['SPUN', '/spun/']]],
     ['ELA', [['World Builder', '/worldbuilder.html'], ['Morphemes', '/morph.html']]],
   ];
@@ -101,3 +101,4 @@
     if (dialog) button.addEventListener('click', () => dialog.showModal());
   });
 })();
+

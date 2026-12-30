@@ -1,0 +1,75 @@
+#begin,#run,#atlas{background:var(--black);color:var(--yellow);border:2px solid black}
+#begin:hover,#run:hover,#atlas:hover{background:var(--paper);color:black}
+body.past footer,.past .search,.past #levels,.past .readout,.past #rose{display:none}
+.past header{justify-content:flex-end}
+.past .brand{margin-right:auto}
+#dock:not([hidden]){display:flex;align-items:center;gap:18px;padding:12px var(--gap);border-top:4px solid;z-index:3;background:var(--yellow)}
+.controls{display:flex;align-items:center;gap:4px}
+.controls button{font-size:24px;height:40px;width:36px;padding:0}
+.controls #run{font-size:17px;width:44px}
+.controls #rate{font-size:14px;border:2px solid;width:42px}
+button:disabled{opacity:.34;cursor:default}
+#year{font-weight:950;font-size:clamp(19px,2vw,34px);letter-spacing:-.06em;min-width:5.8em;text-align:center}
+#rail{position:relative;flex:1;height:52px;margin:0 15px}
+#scrub{position:absolute;top:0;width:100%;height:25px;appearance:none;margin:0;cursor:ew-resize}
+#scrub::-webkit-slider-runnable-track{height:7px;border-radius:6px;background:linear-gradient(to right,black var(--pct),#fff9dc var(--pct));outline:2px solid}
+#scrub::-webkit-slider-thumb{appearance:none;border:3px solid;background:white;width:21px;height:21px;border-radius:50%;margin-top:-7px;box-shadow:2px 2px}
+#scrub::-moz-range-track{height:6px;background:black}
+#pins{position:absolute;inset:25px 10px 0}
+#pins button{position:absolute;transform:translateX(-50%);font-size:10px;display:grid;gap:2px;padding:2px 4px;justify-items:center}
+#pins button:before{content:'';width:7px;height:7px;background:currentColor;transform:rotate(45deg)}
+#lens{gap:4px}#lens button{border:2px solid;padding:9px 11px}
+#lens button:hover{border-color:black}
+.past .tools{bottom:18px}
+#key{position:absolute;bottom:15px;left:15px;max-width:calc(100% - 110px);z-index:2;background:#0b2234ed;border:2px solid #0a151e;border-radius:9px;padding:7px 12px;color:#fff7dc;box-shadow:2px 3px #0005}
+#swatches{display:flex;flex-wrap:wrap;gap:5px 13px}
+#swatches button,#stamp{padding:3px;font-size:11px;letter-spacing:.025em}
+#swatches i{width:12px;height:12px;border:1px solid #fff9;border-radius:3px}
+#stamp{color:#ffda80;font-size:10px;text-align:left;white-space:normal}
+#pins button{width:12px;padding:3px 0}
+#pins span{position:absolute;top:15px;color:black;white-space:nowrap}
+#pins button:first-child span{left:-11px}
+#pins button:last-child span{right:-10px}
+.past #detail{max-height:calc(100% - 120px)}
+.past #detail h2{font-size:23px}
+@media(max-width:1000px){#dock:not([hidden]){flex-wrap:wrap;justify-content:space-between;gap:3px;padding:6px 10px}#rail{order:5;flex:0 0 calc(100% - 30px)}#lens button{font-size:10px;padding:7px}.controls button{width:29px;height:34px}#atlas{padding:7px}}
+@media(max-width:720px){.past header{gap:4px}.past #lens{order:6;flex:0 0 100%;justify-content:center}#lens button{padding:4px 9px}#pins button:nth-child(even) span{display:none}#pins button:last-child span{display:block}#swatches button{font-size:9px}#swatches{gap:2px 6px}#key{padding:5px;bottom:8px;left:8px;max-width:calc(100% - 72px)}#stamp{font-size:9px}#year{font-size:17px}.past #detail{max-height:60%}.past .tools{bottom:8px}}
+#swatches{max-width:min(850px,75vw)}
+@media(max-width:720px){#swatches{max-height:78px;overflow:auto}}
+#viewsPast{background:var(--paper);font:800 12px Inter,sans-serif;padding:8px 6px;border:2px solid;border-radius:6px;text-transform:uppercase;max-width:170px;color:black}
+#swatches{max-width:min(750px,74vw);max-height:56px;overflow:auto;gap:2px 10px;scrollbar-width:thin}
+#swatches button{font-size:10px}
+@media(max-width:1080px){.past header{flex-wrap:wrap}.past #lens{order:6;flex:0 0 100%;justify-content:center}.past header{padding-block:7px}}
+@media(max-width:720px){#viewsPast{font-size:10px;max-width:125px;padding:4px}#lens button{padding:5px}#lens{flex-wrap:wrap}#swatches{max-height:48px}#key{max-width:calc(100% - 67px)}}
+#keyToggle{padding:4px 3px;font-size:11px}
+#swatches{max-height:min(30vh,180px)}
+#keyToggle[aria-expanded=true]{padding:4px 7px;margin-bottom:4px}
+.dateJump{position:relative;display:flex;align-items:center;cursor:pointer;border-radius:5px}
+.dateJump:after{content:"▾";font-size:14px;margin-left:-.2em}
+.dateJump:focus-within,.dateJump:hover{outline:2px solid black}
+#dateChoice{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@media(max-width:460px){#pins button:nth-child(3) span,#pins button:nth-child(7) span{display:none}}
+#lens #switchEra{background:#101010;color:#fed500}
+.deep #med,.deep #sicily,.deep #italy{display:none}
+.deep #swatches span{display:flex;align-items:center;gap:5px;text-transform:uppercase;font-size:10px;letter-spacing:.04em;font-weight:850}
+.deep #swatches i{border-radius:50%;width:9px;height:9px}
+.deep #year{min-width:6.8em}
+@media(max-width:1250px){.past header{flex-wrap:wrap}.past #lens{order:6;flex:0 0 100%;justify-content:center}}
+@media(max-width:1140px){.deep #pins button:nth-child(even) span{display:none}}
+@media(max-width:600px){.deep #pins button:nth-child(3) span,.deep #pins button:nth-child(7) span{display:none}.deep #swatches span{font-size:9px}.past #sicily,.past #italy{display:none}}
+
+#key #peopleButton{background:#fed500;color:#101521;font-size:11px;font-weight:950;letter-spacing:.03em;border:0;border-radius:4px;padding:6px 9px;margin:2px 0 6px;text-transform:uppercase}
+#key.densityView>:is(#keyToggle,#swatches,#stamp){display:none!important}
+#peopleBox{width:min(230px,55vw);font-size:11px;text-transform:uppercase;font-weight:850}
+#peopleNum,#peopleEnds{display:flex;justify-content:space-between;align-items:center}
+#worldCount{font-size:16px;letter-spacing:-.04em}
+#peopleScale{height:9px;background:linear-gradient(90deg,#3a4e7d,#83549d,#da5760,#ffa440,#ffef90);border-radius:3px;margin:7px 0 3px}
+#peopleEnds{font-size:10px}
+#key #popNotes{font-size:10px;color:#ffde7e;background:none;padding:7px 0 2px;border:0}
+
+#peopleBox .units{font-size:10px;margin-top:7px;color:#fff8da}
+@media(max-width:1250px){.medieval #sicily,.medieval #italy{display:none}}
+@media(max-width:1140px){.past:not(.deep) #pins button:nth-child(even) span{display:none}}
+.medieval #keyToggle[hidden],.medieval #peopleButton[hidden]{display:none}
+.medieval #swatches{overflow:auto;max-height:min(200px,28vh)}
+#pins button:last-child span{display:block!important}@media(max-width:760px){.past:not(.deep) #pins button:nth-last-child(2) span{display:none}}

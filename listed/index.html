@@ -1493,7 +1493,7 @@ async function flush(){
  }catch(e){note('Could not sync the table. '+e.message)}
  finally{sending=false;if(dirty)flush()}
 }
-function report(e){note(e.message||String(e));waiting=false}
+function report(e){if(closing)return;note(e.message||String(e));waiting=false}
 function listen(){
  F.onChildAdded(path('inbox'),receive,report);F.onChildChanged(path('inbox'),receive,report)
  function receive(s){

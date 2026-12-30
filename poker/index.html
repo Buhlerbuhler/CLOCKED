@@ -1,0 +1,264 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Poker | CLOCKED</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" href="https://clock-ed.ca/assets/clocked-icon.svg">
+<style> :root{--bg:#101114;--ink:#f6f6f4;--panel:#222328;--line:#47484f;--accent:#fed500;color-scheme:dark}
+:root.light{--bg:#f6f6f4;--ink:#101114;--panel:#fff;--line:#aaa;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:flex;flex-direction:column;font:700 16px Inter,Arial,Helvetica,sans-serif;text-transform:uppercase;background:var(--bg);color:var(--ink)}
+header,footer,.row,nav,#info,.utilities,.choices{display:flex;align-items:center;gap:.4rem}
+header,footer,.row{justify-content:space-between}
+header{padding:1rem;flex-wrap:wrap;gap:.6rem;font-size:.72rem;letter-spacing:.03em;font-weight:800}
+footer{padding:.8rem 1rem;margin-top:auto}
+button,input,select,a{font:inherit;text-transform:inherit;color:inherit;background:none;border:2px solid currentColor;border-radius:5px;padding:.82rem 1rem;min-width:0;letter-spacing:.01em;font-weight:800;cursor:pointer;text-decoration:none}
+button:hover,a:hover{opacity:.72}button:disabled{opacity:.4}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px dotted var(--ink);outline-offset:4px}
+.go,.tab,.active{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+header button,header a,.tab,.mini{border:0;padding:.2rem .38rem;font-size:.72rem;letter-spacing:.03em;border-radius:4px}
+.utilities button{display:grid;place-items:center}svg{display:block}.mini{text-decoration:underline;text-underline-offset:3px}
+main{margin:auto;text-align:center;width:100%;padding:1rem}
+h1,h2,p{margin:0}h1{font-size:min(25vw,37svh,350px);font-weight:900;line-height:.92;letter-spacing:-.078em;display:flex;justify-content:center;align-items:center;padding-right:.07em;margin:.07em 0 .16em}
+h1 svg{height:.756em;width:.756em;margin:0 .03em 0 .066em}
+.choices{justify-content:center;gap:.7rem;flex-wrap:wrap}.choices button{min-width:10em}
+small,label,#msg,footer,.result,.felt>b,p{font-size:.74rem;letter-spacing:.045em;font-weight:800}
+#msg{text-align:center;overflow-wrap:anywhere}#msg:empty{display:none}
+.box{display:grid;width:min(100%,400px);margin:auto;gap:12px;grid-template-columns:minmax(0,1fr)}
+.box label{text-align:left}.box input,.box select{display:block;width:100%;font-size:1rem;margin-top:4px;accent-color:var(--ink)}option{background:var(--bg)}input::placeholder{color:inherit;opacity:.55}input[type=range]{padding:0;border:none}
+.box h2{font-size:clamp(1.6rem,5vw,2.6rem);font-weight:900;letter-spacing:-.055em;line-height:1;overflow-wrap:anywhere}
+.row>*{flex:1}.row b:first-child{text-align:left;overflow-wrap:anywhere}.row b:last-child{text-align:right}
+.cards{display:flex;justify-content:center;gap:.24em;font-size:min(4.1vw,6vh)}
+.card{font-size:1em;line-height:1;font-weight:900;letter-spacing:-.07em;padding:.11em .16em .16em;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;border:2px solid #000;border-radius:.16em;color:#000;background:white;width:1.65em;height:2.32em}
+.card i{align-self:flex-end;font:1.12em/.92 Arial,sans-serif;letter-spacing:0}.red{color:#c72529}.blank{background:transparent;border:2px dashed currentColor;opacity:.3}
+.box>.cards{font-size:min(9vw,40px,4.5svh)}.hand .cards{font-size:min(20vw,10svh)}
+.felt{position:relative;display:grid;place-content:center;gap:.6rem;border:3px solid;border-radius:50%;width:min(79vw,1380px);height:clamp(300px,50svh,780px);margin:62px auto 56px}
+.felt:before{content:'';position:absolute;inset:8px;border-radius:inherit;border:1px solid;opacity:.4;pointer-events:none}
+.pot{font-size:clamp(20px,4vh,62px);font-weight:900;letter-spacing:-.05em}
+.seat{position:absolute;transform:translate(-50%,-50%);background:var(--bg);border:2px solid var(--ink);border-radius:7px;padding:6px;width:clamp(110px,14vw,210px);font-size:clamp(13px,1.5vw,23px);font-weight:900;letter-spacing:-.035em}
+.seat strong{display:block;font-size:.75em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;letter-spacing:0}
+.seat small{display:block;font-size:.69em}.seat.active{background:var(--ink)}.out>*{opacity:.48}
+.chip{display:inline-block;width:.84em;height:.84em;border:2px dashed currentColor;border-radius:50%;vertical-align:baseline}
+.result{margin:8px auto 12px;max-width:85vw}
+.demo .felt{height:clamp(220px,37svh,590px);margin:48px auto}.demo .felt .cards{font-size:min(4vw,5vh)}
+.demo .table>.cards,.demo .hand .cards{font-size:40px}
+@media(min-width:850px){.demo .box{display:flex;width:min(94vw,1060px);align-items:center;justify-content:center;gap:.9vw}.demo .row{flex:1}.demo .row:nth-child(2){display:none}.demo .row button,.demo .row input{padding:.7rem .2rem;font-size:clamp(12px,1.15vw,16px)}}
+@media(max-width:720px){
+ header{padding:.6rem;gap:3px}nav,.utilities{gap:0}#info:not(:empty){order:3;width:100%;justify-content:center}
+ footer{padding:.5rem .6rem}main{padding:10px}.choices{display:grid;margin:24px auto 0;width:min(90%,340px)}
+ h1{font-size:25.5vw}.choices button{width:100%}
+ .felt,.demo .felt{width:95%;height:auto;min-height:260px;border-radius:22px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:16px 8px;gap:6px;margin:12px auto}
+ .seat{position:static;transform:none;width:46%;font-size:15px;order:2}.felt>*:not(.seat){width:100%}
+ .felt .cards,.demo .felt .cards{font-size:min(8vw,36px)}.demo .hand .cards{font-size:32px}.demo .box{gap:6px}.demo .row:nth-child(2){display:none}
+}
+.clocked-brand {
+  color: inherit;
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+  line-height: 1;
+  text-align: left;
+  white-space: nowrap;
+  letter-spacing: .08em;
+}
+
+.clocked-brand--fixed {
+  position: fixed;
+  left: 1rem;
+  bottom: .8rem;
+  z-index: 4000;
+  pointer-events: none;
+}
+
+.clocked-brand__name {
+  display: block;
+  font-size: .72rem;
+  font-weight: 900;
+}
+
+.clocked-brand__label {
+  display: block;
+  margin-top: .18rem;
+  font-size: .5rem;
+  font-weight: 700;
+  opacity: .45;
+}
+
+@media (max-width: 700px) {
+  .clocked-brand--fixed {
+    left: .6rem;
+    bottom: .5rem;
+  }
+
+  .clocked-brand__name {
+    font-size: .64rem;
+  }
+
+  .clocked-brand__label {
+    font-size: .44rem;
+  }
+}
+
+
+button:not(.go):not(.mini),input:not([type=range]),select,.seat{background:var(--panel);border:1px solid var(--line);border-radius:9px}
+header button:not(.go):not(.mini){background:transparent;border:none}
+.go,.tab,.seat.active{background:var(--accent);color:#101114;border-color:var(--accent)}
+.felt{background:var(--panel);border-color:var(--line)}
+.felt:before{border-color:var(--line)}
+.seat:not(.active){background:var(--bg);border:2px solid var(--line)}
+.pot,#info b,h1 svg,.result{color:var(--accent)}
+.light :is(.pot,#info b,h1 svg,.result){color:var(--ink)}
+.box input{accent-color:var(--accent)}
+</style>
+<header><nav><span class=tab>Poker</span><a href="https://clock-ed.ca/">Timer</a><button onclick="document.getElementById('guide').showModal()">How to play</button></nav><div id=info></div>
+<div class=utilities><button title="Invert colours" aria-label="Invert colours" onclick="invert()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor"/></svg></button><button title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
+<dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. On each phone, open the same page, tap Join table and enter the six-digit code.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
+<p id=msg role=status></p><main id=app></main><footer><div class=clocked-brand><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><small>Play chips only</small></footer>
+<script>
+function invert(){document.documentElement.classList.toggle('light')}
+function winner(p){return p.name+(p.name.toLowerCase()==='you'?' win':' wins')}
+
+const $=id=>document.getElementById(id), show=s=>$('app').innerHTML=s, note=s=>$('msg').textContent=s
+const ranks='23456789TJQKA',suits='♣♦♥♠',types=['High card','One pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush']
+function card(c){return c==null?'<span class="card blank"></span>':'<span class="card '+([1,2].includes(c%4)?'red':'')+'">'+ranks[c>>2].replace('T','10')+'<i>'+suits[c%4]+'</i></span>'}
+function cards(cs,n=cs.length){return '<div class=cards>'+Array.from({length:n},(_,i)=>card(cs[i])).join('')+'</div>'}
+function five(a){
+ let r=a.map(c=>(c>>2)+2).sort((a,b)=>b-a),f=a.every(c=>c%4===a[0]%4),u=[...new Set(r)],s=u.length===5?(r[0]-r[4]===4?r[0]:r.join()==='14,5,4,3,2'?5:0):0
+ let count=x=>r.filter(y=>y===x).length
+ u.sort((a,b)=>count(b)-count(a)||b-a)
+ let k=count(u[0]),j=count(u[1]),t=f&&s?8:k===4?7:k===3&&j===2?6:f?5:s?4:k===3?3:k===2?j===2?2:1:0
+ return [t,...(s?[s]:u),0,0,0,0].slice(0,6).reduce((v,x)=>15*v+x)
+}
+function score(a){let v=0;for(let i=0;i<7;i++)for(let j=0;j<i;j++)v=Math.max(v,five(a.filter((_,k)=>k!==i&&k!==j)));return v}
+function rand(n){let x;do{x=crypto.getRandomValues(new Uint32Array(1))[0]}while(x>=4294967296-4294967296%n);return x%n}
+let g,deck,holes={},mode,code,uid='me',db,F,path,view,own={},busy=false
+function init(stack,bb){g={stack,bb,players:[],dealer:-1,hand:0,board:[],stage:'Lobby',turn:-1,rev:0,pot:0,last:''};holes={}}
+function add(id,name){if(g.hand||g.players.length>=8||g.players.some(p=>p.id===id||p.name.toLowerCase()===name.toLowerCase()))return
+ g.players.push({id,name,chips:g.stack,bet:0,total:0})}
+function next(i,ok){for(let n=0;n<g.players.length;n++){i=(i+1)%g.players.length;if(ok(g.players[i]))return i}return -1}
+const live=p=>!p.fold,able=p=>live(p)&&p.chips>0,funded=p=>p.chips>0
+function pay(p,n){n=Math.min(p.chips,n);p.chips-=n;p.bet+=n;p.total+=n;g.pot+=n}
+function deal(){
+ let P=g.players,N=P.filter(funded).length;if(N<2||g.turn>=0)return
+ deck=Array.from({length:52},(_,i)=>i);for(let i=51;i;i--){let j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
+ holes={};g.hand++;g.stage='Preflop';g.board=[];g.last='Blinds posted';g.result='';g.reveal={};g.dealer=next(g.dealer,funded);g.high=g.min=g.bb
+ for(let p of P){p.fold=!p.chips;p.bet=p.total=0;p.at=-1;if(!p.fold)holes[p.id]=[deck.pop(),deck.pop()]}
+ let sb=N===2?g.dealer:next(g.dealer,able),bb=next(sb,able);pay(P[sb],g.bb/2);pay(P[bb],g.bb);advance(bb)
+}
+function advance(i){
+ let P=g.players,A=P.filter(able)
+ if(P.filter(live).length===1)return end()
+ if(A.length===1)g.high=Math.max(...P.filter(live).map(p=>p.bet))
+ g.turn=next(i,p=>able(p)&&(p.bet<g.high||A.length>1&&p.at<0))
+ if(g.turn>=0)return
+ if(g.board.length===5)return end()
+ for(let p of P){p.bet=0;p.at=-1}
+ g.high=0;g.min=g.bb;deck.pop();g.board.push(...deck.splice(-(!g.board.length?3:1)));g.stage=({3:'Flop',4:'Turn',5:'River'})[g.board.length];advance(g.dealer)
+}
+function limits(t,p){return {max:p.bet+p.chips,min:t.high>=t.bb?t.high+t.min:t.bb,can:t.players.filter(able).length>1&&(p.at<0||t.high-p.at>=t.min)}}
+function act(id,action,n,rev){
+ let p=g.players[g.turn];if(!p||p.id!==id||rev!==g.rev)return false
+ let {max,min,can}=limits(g,p),word
+ if(action==='fold'){p.fold=true;word='folded'}
+ else if(action==='call'){let cost=Math.min(p.chips,g.high-p.bet);pay(p,cost);word=cost?'called '+cost:'checked'}
+ else if(action==='raise'&&can&&Number.isInteger(n)&&n>g.high&&n<=max&&(n>=min||n===max)){
+ pay(p,n-p.bet);if(n>=min)g.min=g.high<g.bb?n:n-g.high;g.high=n;word='raised to '+n
+ }else return false
+ p.at=p.bet;g.last=p.name+' '+word;advance(g.turn);return true
+}
+function end(){
+ let P=g.players,L=P.filter(live),values={},wins={},prev=0
+ if(L.length>1)for(let p of L){g.reveal[p.id]=holes[p.id];values[p.id]=score([...g.board,...holes[p.id]])}
+ for(let level of [...new Set(P.map(p=>p.total))].sort((a,b)=>a-b)){
+ let pool=P.filter(p=>p.total>=level),amount=(level-prev)*pool.length;prev=level;if(!amount)continue
+ let contenders=pool.filter(live);if(pool.length===1||!contenders.length){for(let p of pool)p.chips+=amount/pool.length;continue}
+ let best=Math.max(...contenders.map(p=>values[p.id]||0)),w=contenders.filter(p=>(values[p.id]||0)===best)
+ let order=p=>(P.indexOf(p)-g.dealer+P.length-1)%P.length
+ w.sort((a,b)=>order(a)-order(b)).forEach((p,i)=>{let n=Math.floor(amount/w.length)+(i<amount%w.length);p.chips+=n;wins[p.id]=(wins[p.id]||0)+n})
+ }
+ g.result=L.filter(p=>wins[p.id]).map(p=>winner(p)+' '+wins[p.id]+(values[p.id]?' · '+types[Math.floor(values[p.id]/15**5)]:'')).join(' / ')
+ g.stage=L.length>1?'Showdown':'Hand over';g.turn=-1;g.pot=0;P.forEach(p=>p.bet=0)
+}
+function home(){show(`<small>No-limit Texas Hold’em</small><h1 aria-label="Poker">P<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="currentColor"/><circle cx="50" cy="50" r="43" fill="none" stroke="var(--bg)" stroke-width="13" stroke-dasharray="12 15.018"/><circle cx="50" cy="50" r="32" stroke="var(--bg)" fill="none" stroke-width="2"/><path fill="var(--bg)" d="M50 25C45 36 29 42 29 54C29 66 43 69 48 60L43 73H57L52 60C57 69 71 66 71 54C71 42 55 36 50 25Z"/></svg>KER</h1><div class=choices><button class=go onclick="setup()">Host table</button><button onclick="join()">Join table</button><button onclick="practice()">Practice</button></div>`)}
+function setup(){show(`<div class=box><h2>Host a table</h2><p>Use your TV or laptop. Join separately on your phone.</p><label>Starting chips<select id=stack><option>1000</option><option selected>2000</option><option>5000</option></select></label><label>Blinds<select id=blind><option value=10>5 / 10</option><option value=20 selected>10 / 20</option><option value=50>25 / 50</option></select></label><button class=go onclick="this.disabled=true;host()">Create room</button><button onclick="location.reload()">Back</button></div>`)}
+function join(){show(`<form class=box onsubmit="event.preventDefault();enter()"><h2>Join table</h2><input id=room inputmode=numeric required pattern="[0-9]{6}" maxlength=6 placeholder="6-digit room code"><input id=nick maxlength=14 required pattern="[A-Za-z0-9 ]{1,14}" placeholder="Name (letters and numbers)"><button class=go>Take a seat</button><button type=button onclick="location.reload()">Back</button></form>`)}
+function practice(){document.body.className='demo';mode='demo';init(2000,20);['You','Jules','Sam','Alex'].forEach((n,i)=>add(i?'bot'+i:'me',n));start()}
+function start(){deal();publish()}
+function table(){
+ $('info').innerHTML=mode==='demo'?'Practice · <button class=mini onclick="location.reload()">Exit</button>':'Room &nbsp;<b style="font-size:24px;letter-spacing:3px">'+code+'</b> <button class=mini onclick="closeTable()">End room</button>'
+ let P=g.players,N=P.length,a=P[g.turn],can=P.filter(funded).length>=2
+ let seats=P.map((p,i)=>{let angle=2*Math.PI*i/N,hand=g.reveal?.[p.id]
+ return `<div class="seat ${a===p?'active':''} ${p.fold?'out':''}" style="left:${50-49*Math.sin(angle)}%;top:${50+49*Math.cos(angle)}%"><strong>${g.dealer===i?'Ⓓ ':''}${p.name}</strong><div><span class=chip></span> ${p.chips}</div><small>${hand?hand.map(c=>ranks[c>>2]+suits[c%4]).join(' '):p.fold?'Folded':g.turn>=0&&!p.chips?'All in':p.bet?'Bet '+p.bet:a===p?'To act':' '}</small></div>`}).join('')
+ show(`<div class=table><small>HAND ${g.hand} &nbsp; / &nbsp; BLINDS ${g.bb/2} / ${g.bb} &nbsp; / &nbsp; ${g.stage.toUpperCase()}</small><div class=felt>${seats}${g.hand?`<div class=pot>${g.pot?'Pot '+g.pot:g.stage}</div>${cards(g.board,5)}<b>${a?a.name+' to act':g.last}</b>`:`<small>JOIN ON YOUR PHONE</small><h2 style="font-size:clamp(28px,7vw,100px);letter-spacing:6px">${code}</h2><b>${N} / 8 seated</b><p>Open this page and tap Join table</p>`}</div><div class=result>${g.result||g.last}</div>${a?mode==='demo'&&a.id===uid?'<div class=box>'+controls(g,a,holes[uid])+'</div>':mode==='demo'?cards(holes[uid]):'<button class=mini onclick="forceFold()">Fold absent player</button>':can?'<button class=go onclick="this.disabled=true;start()">Deal '+(g.hand?'next hand':'first hand')+'</button>':g.hand?'<h2>'+winner(P.find(funded))+' the table</h2><button onclick="resetGame()">Play again</button>':'Waiting for at least two players'}</div>`)
+}
+async function closeTable(){if(!busy&&confirm('End this game and delete room data?')){busy=true;try{await F.remove(path(''));window.onbeforeunload=null;location.reload()}catch(e){busy=false;fail(e)}}}
+function resetGame(){let P=g.players;init(g.stack,g.bb);P.forEach(p=>add(p.id,p.name));publish()}
+function forceFold(){let p=g.players[g.turn];if(!busy&&confirm('Fold '+p.name+'?')&&act(p.id,'fold',0,g.rev))publish()}
+function controls(t,p,h){
+ let {can,min,max}=limits(t,p),cost=Math.min(t.high-p.bet,p.chips),lo=Math.min(min,max)
+ return `<div class=hand>${cards(h,2)}</div><div class=row><b>${p.name}</b><b><span class=chip></span> ${p.chips} chips</b></div>`+(p===t.players[t.turn]?`<div class=row><button onclick="move('fold')">Fold</button><button class=go onclick="move('call')">${cost?'Call '+cost:'Check'}</button></div>${can&&max>t.high?`<div class=row><input type=range min=${lo} max=${max} value=${lo} oninput="$('amt').value=this.value"><input type=number id=amt min=${lo} max=${max} value=${lo} oninput="this.previousElementSibling.value=this.value"></div><div class=row><button onclick="move('raise',+$('amt').value)">${t.high?'Raise to':'Bet'}</button><button onclick="move('raise',${max})">All in</button></div>`:''}`:'')
+}
+function phone(){
+ let t=view,p=t?.players?.find(p=>p.id===uid);if(!p)return
+ $('info').textContent='Room '+code
+ let h=own?.hand===t.hand?own.cards:[],a=t.players[t.turn]
+ show(`<div class=box><small>${t.stage} · Pot ${t.pot} · Bet ${p.bet}</small>${cards(t.board||[],5)}<h2>${t.result||(!t.hand?'Waiting for the deal':p.fold?'Folded':a===p?'Your turn':a?a.name+' to act':'Hand over')}</h2>${t.hand&&!h.length&&!p.fold?'Dealing…':controls(t,p,h)}<p>${t.last}</p></div>`)
+}
+async function move(action,n=0){
+ let t=mode==='demo'?g:view,p=t.players[t.turn]
+ if(action==='raise'){let {min,max}=limits(t,p);if(!Number.isInteger(n)||n<Math.min(min,max)||n>max)return note('Choose '+Math.min(min,max)+' to '+max)}
+ note('')
+ if(mode==='demo'){if(act(uid,action,n,g.rev))publish()}
+ else try{await send({action,n,rev:t.rev})}catch(e){note(e.message)}
+}
+async function connect(){
+ note('Connecting…')
+ const sdk='https://www.gstatic.com/firebasejs/13.5.1/firebase-'
+ const [A,B,D]=await Promise.all(['app','auth','database'].map(k=>import(sdk+k+'.js')))
+ let app=A.getApps()[0]||A.initializeApp({apiKey:"AIzaSyC4ZWejdsocR8Ik0Q5bcNictDsrm7g69lM",authDomain:"clocked-9a8f6.firebaseapp.com",projectId:"clocked-9a8f6",databaseURL:"https://clocked-9a8f6-default-rtdb.firebaseio.com",appId:"1:630626264107:web:5c2a2a4a78ff14b78e366e"})
+ let auth=B.getAuth(app);await auth.authStateReady();uid=(auth.currentUser||(await B.signInAnonymously(auth)).user).uid;F=D;db=D.getDatabase(app);path=k=>D.ref(db,'poker/'+code+(k?'/'+k:''));note('')
+ D.onValue(D.ref(db,'.info/connected'),s=>{if(!s.val())note('Connecting to database…');else if($('msg').textContent==='Connecting to database…')note('')})
+}
+function fail(e){note('Connection failed. Check Anonymous sign-in and database rules. '+e.message)}
+async function host(){
+ mode='host';init(+$('stack').value,+$('blind').value)
+ try{await connect();code=String(100000+rand(900000));await F.set(path('owner'),uid);await publish()
+ window.onbeforeunload=e=>{e.preventDefault();e.returnValue=''}
+ for(let listen of [F.onChildAdded,F.onChildChanged])listen(path('inbox'),s=>receive(s.key,s.val()),fail)
+ }catch(e){setup();fail(e)}
+}
+let queue=[]
+async function receive(id,v){
+ queue.push([id,v]);await drain()
+}
+async function drain(){
+ while(!busy&&queue.length){
+ let [id,v]=queue.shift(),m;try{m=JSON.parse(v)}catch{continue}
+ if(!m)continue
+ if(m.action==='join'&&typeof m.name==='string'&&/^[a-zA-Z0-9 ]{1,14}$/.test(m.name)&&m.name.trim()){
+ let n=g.players.length;add(id,m.name.trim());if(n!==g.players.length)await publish()
+ }else if(act(id,m.action,m.n,m.rev))await publish()
+ }
+}
+async function publish(){
+ g.rev++;if(mode==='demo'){
+ table();let a=g.players[g.turn];if(a&&a.id!==uid)setTimeout(()=>{if(act(a.id,g.high-a.bet>200&&rand(2)?'fold':'call',0,g.rev))publish()},650);return
+ }
+ busy=true
+ try{await F.update(path(''),{table:g,hands:Object.fromEntries(Object.entries(holes).map(([id,cards])=>[id,{cards,hand:g.hand}]))});table();busy=false;drain()}
+ catch(e){fail(e)}
+}
+function send(m){return F.set(path('inbox/'+uid),JSON.stringify({...m,nonce:rand(10000000)}))}
+async function enter(){
+ if(busy)return
+ busy=true;mode='phone';code=$('room').value;let name=$('nick').value.trim()
+ try{
+ if(!name)throw Error('Enter a name.')
+ await connect()
+ let t=(await F.get(path('table'))).val()
+ if(!t)throw Error('Room not found.')
+ let seated=t.players?.some(p=>p.id===uid)
+ if(!seated&&(t.hand||t.players?.length>=8))throw Error('Table in progress or full.')
+ if(!seated&&t.players?.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Choose another name.')
+ if(!seated)await send({action:'join',name})
+ show('<div class=box>Waiting for the host…<button onclick="location.reload()">Try again</button></div>')
+ F.onValue(path('table'),s=>{view=s.val();if(view)phone();else show('<h2>Room closed</h2><button onclick="location.reload()">Home</button>')},fail)
+ F.onValue(path('hands/'+uid),s=>{own=s.val();phone()},fail)
+ }catch(e){note(e.message);busy=false}
+}
+home()
+</script></html>

@@ -1746,7 +1746,7 @@ function renderHost(){
   let progress=G.players.map((p,i)=>`<i class="${i<G.step?'past':i===G.step?'current':''}"></i>`).join('')
   show(`<div class=stage><small>Turn ${G.step+1} of ${n} · ${G.players.filter(p=>p.done).length} / ${n} ready</small><h2>${title[kind(G.step)]}</h2><span class="clock yellow" id=time></span><div style="width:100%"><div class=progress>${progress}</div><div class=playergrid>${G.players.map(p=>`<div class="score ${p.done?'ready':''}"><strong>${esc(p.name)}</strong><small class="${p.done?'good':''}">${p.done?'Done':kind(G.step)===1?'Drawing':'Writing'}</small></div>`).join('')}</div></div><div><button class=flat onclick="endEarly()">End turn early</button></div></div>`);tickClock();return
  }
- if(G.phase==='ready')return show(`<div class=stack><small>Everyone’s finished</small><h2>${demo?'Practice chain':n+' chains ready'}</h2><p>Start with ${esc(G.chains[0][0].name)}’s sentence.</p><button class=go onclick="movePage(1)">Reveal first chain</button></div>`)
+ if(G.phase==='ready')return show(`<div class=stack><small>Everyone’s finished</small><h2>${demo?'Practice chain':n+' chains ready'}</h2><p>${demo?'Start with your sentence.':'First up · '+esc(G.chains[0][0].name)}</p><button class=go onclick="movePage(1)">Reveal first chain</button></div>`)
  revealPage()
 }
 function endEarly(){

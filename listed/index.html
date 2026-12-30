@@ -1692,7 +1692,7 @@ function render(){
 function displayTime(){
  if(!T?.deadline||!$('time'))return
  let n=Math.max(0,Math.ceil((T.deadline-now())/1000))
- $('time').textContent=T.phase==='play'?Math.floor(n/60)+':'+num(n):n+'s'
+ $('time').textContent=T.phase==='play'?Math.floor(n/60)+':'+num(n%60):n+'s'
  $('time').classList.toggle('urgent',n<=10)
 }
 function tick(){

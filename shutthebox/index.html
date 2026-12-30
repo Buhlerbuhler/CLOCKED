@@ -105,8 +105,37 @@ th{position:sticky;top:0;color:var(--weak);font-size:.72rem;text-transform:upper
  .playbar .actions{width:auto}.dice{font-size:50px}.rankbox>div{padding:4px 8px;font-size:12px}
  main{padding:4px 0}header,footer{padding:6px 10px;min-height:35px}
 }
+</style>
+<style>
+header.group-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:58px;padding:.45rem 1rem;gap:.4rem;background:#191919;color:#f5f5f2;border-bottom:1px solid #3b3b3b;font-family:Inter,Arial,Helvetica,sans-serif}
+.group-nav .site-tabs,.group-nav .site-actions{display:flex;align-items:center;gap:.3rem}
+.group-nav .site-tabs{flex-wrap:wrap;min-width:0}
+.group-nav .site-tabs a{border:0;background:transparent;color:inherit;font-size:.72rem;font-weight:600;letter-spacing:.03em;line-height:1.3;padding:.3rem .45rem;border-radius:4px;text-decoration:none;text-transform:uppercase;white-space:nowrap}
+.group-nav .site-tabs a:hover{background:#303030;opacity:1}
+.group-nav .site-tabs a[aria-current=page]{background:#fed500;color:#151515}
+.group-nav :focus-visible{outline:2px solid #fed500;outline-offset:2px}
+.group-nav #info:empty,.group-nav #exit:empty{display:none}
+.group-nav .site-actions{margin-left:auto}
+.group-nav .site-actions button{color:inherit}
+.group-nav #info b{color:#fed500;background:none}
+@media(max-width:650px){
+ header.group-nav{padding:.3rem .5rem;min-height:52px;gap:2px}
+ .group-nav .site-tabs,.group-nav .site-actions{gap:0}
+ .group-nav .site-tabs a{font-size:.66rem;padding:.42rem .29rem}
+ .group-nav #info:not(:empty){order:2;width:auto;justify-content:flex-start;margin-right:auto}
+ .group-nav:has(#info:not(:empty)) .site-tabs{width:100%}
+ .group-nav .site-actions{order:3}
+}
+@media(max-width:490px){
+ .group-nav .site-tabs a{font-size:.61rem;padding:.45rem .2rem}
+ .group-nav .site-tabs{width:100%;justify-content:space-between}
+ .group-nav .site-tabs a:first-child{font-weight:800}
+ .group-nav .site-actions button{padding:4px}
+ .group-nav #info:not(:empty){font-size:.65rem}
+}
+@media(max-height:550px) and (orientation:landscape){header.group-nav{min-height:36px;padding:0 .5rem}}
 </style></head><body>
-<header><div class=row><b>Shut the Box</b><span id=info></span></div><div class=row><span id=exit></span><button class=flat title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
+<header class="group-nav"><nav class="site-tabs" aria-label="Group Games"><a href="/groupgames/">Group Games</a><a href="/poker/">Poker</a><a href="/listed/">Listed</a><a href="/telephone/">Telephone</a><a href="/shutthebox/" aria-current="page">Shut the Box</a></nav><div id=info></div><div class="site-actions utilities"><span id=exit></span><button class=flat title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
 <div id=msg role=status></div><main id=app></main>
 <footer><div class=clocked-brand><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><button class=flat onclick="$('help').showModal()">How to</button></footer>
 <dialog id=help><h3>How to play</h3>

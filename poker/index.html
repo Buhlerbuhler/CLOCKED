@@ -150,9 +150,37 @@ footer .clocked-help:hover{text-decoration:underline}
 }
 
 </style>
+<style>
+header.group-nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;min-height:58px;padding:.45rem 1rem;gap:.4rem;background:#191919;color:#f5f5f2;border-bottom:1px solid #3b3b3b;font-family:Inter,Arial,Helvetica,sans-serif}
+.group-nav .site-tabs,.group-nav .site-actions{display:flex;align-items:center;gap:.3rem}
+.group-nav .site-tabs{flex-wrap:wrap;min-width:0}
+.group-nav .site-tabs a{border:0;background:transparent;color:inherit;font-size:.72rem;font-weight:600;letter-spacing:.03em;line-height:1.3;padding:.3rem .45rem;border-radius:4px;text-decoration:none;text-transform:uppercase;white-space:nowrap}
+.group-nav .site-tabs a:hover{background:#303030;opacity:1}
+.group-nav .site-tabs a[aria-current=page]{background:#fed500;color:#151515}
+.group-nav :focus-visible{outline:2px solid #fed500;outline-offset:2px}
+.group-nav #info:empty,.group-nav #exit:empty{display:none}
+.group-nav .site-actions{margin-left:auto}
+.group-nav .site-actions button{color:inherit}
+.group-nav #info b{color:#fed500;background:none}
+@media(max-width:650px){
+ header.group-nav{padding:.3rem .5rem;min-height:52px;gap:2px}
+ .group-nav .site-tabs,.group-nav .site-actions{gap:0}
+ .group-nav .site-tabs a{font-size:.66rem;padding:.42rem .29rem}
+ .group-nav #info:not(:empty){order:2;width:auto;justify-content:flex-start;margin-right:auto}
+ .group-nav:has(#info:not(:empty)) .site-tabs{width:100%}
+ .group-nav .site-actions{order:3}
+}
+@media(max-width:490px){
+ .group-nav .site-tabs a{font-size:.61rem;padding:.45rem .2rem}
+ .group-nav .site-tabs{width:100%;justify-content:space-between}
+ .group-nav .site-tabs a:first-child{font-weight:800}
+ .group-nav .site-actions button{padding:4px}
+ .group-nav #info:not(:empty){font-size:.65rem}
+}
+@media(max-height:550px) and (orientation:landscape){header.group-nav{min-height:36px;padding:0 .5rem}}
+</style>
 <link rel="stylesheet" href="https://clock-ed.ca/assets/clocked-help.css">
-<header><nav><span class=tab>Poker</span></nav><div id=info></div>
-<div class=utilities><button title="Invert colours" aria-label="Invert colours" onclick="invert()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor"/></svg></button><button title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
+<header class="group-nav"><nav class="site-tabs" aria-label="Group Games"><a href="/groupgames/">Group Games</a><a href="/poker/" aria-current="page">Poker</a><a href="/listed/">Listed</a><a href="/telephone/">Telephone</a><a href="/shutthebox/">Shut the Box</a></nav><div id=info></div><div class="site-actions utilities"><button title="Invert colours" aria-label="Invert colours" onclick="invert()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor"/></svg></button><button title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
 <dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. Scan the QR code or open Join table and enter the six-digit code. To reconnect, reopen Poker in the same browser profile and select Resume. Keep browser data and cookies enabled. The host can pause automatic dealing between hands.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. When betting is closed by an all-in, hands turn over. Percentages estimate your share of the main pot, splitting ties. Preflop uses 5,000 simulated boards. Side pots pay separately. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
 <p id=msg role=status></p><main id=app></main><footer><div class="clocked-brand clocked-brand--fixed"><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><button class="clocked-help mini" type="button" onclick="document.getElementById('guide').showModal()">HOW TO</button></footer>
 <script>

@@ -15,8 +15,8 @@ button:hover,a:hover{opacity:.72}button:disabled{opacity:.4}button:focus-visible
 header button,header a,.tab,.mini{border:0;padding:.2rem .38rem;font-size:.72rem;letter-spacing:.03em;border-radius:4px}
 .utilities button{display:grid;place-items:center}svg{display:block}.mini{text-decoration:underline;text-underline-offset:3px}
 main{margin:auto;text-align:center;width:100%;padding:1rem}
-h1,h2,p{margin:0}h1{font-size:min(25vw,37svh,350px);font-weight:900;line-height:.92;letter-spacing:-.078em;display:flex;justify-content:center;align-items:center;padding-right:.07em;margin:.07em 0 .16em}
-h1 svg{height:.756em;width:.756em;margin:0 .03em 0 .066em}
+h1,h2,p{margin:0}h1{font-size:min(24vw,37svh,350px);font-weight:900;line-height:.92;letter-spacing:-.035em;font-kerning:normal;display:flex;justify-content:center;align-items:center;padding-right:.035em;margin:.07em 0 .16em}
+h1 svg{height:.756em;width:.756em;flex:none;margin:0 .01em 0 .045em}
 .choices{justify-content:center;gap:.7rem;flex-wrap:wrap}.choices button{min-width:10em}
 small,label,#msg,footer,.result,.felt>b,p{font-size:.74rem;letter-spacing:.045em;font-weight:800}
 #msg{text-align:center;overflow-wrap:anywhere}#msg:empty{display:none}
@@ -42,7 +42,7 @@ small,label,#msg,footer,.result,.felt>b,p{font-size:.74rem;letter-spacing:.045em
 @media(max-width:720px){
  header{padding:.6rem;gap:3px}nav,.utilities{gap:0}#info:not(:empty){order:3;width:100%;justify-content:center}
  footer{padding:.5rem .6rem}main{padding:10px}.choices{display:grid;margin:24px auto 0;width:min(90%,340px)}
- h1{font-size:25.5vw}.choices button{width:100%}
+ h1{font-size:24vw}.choices button{width:100%}
  .felt,.demo .felt{width:95%;height:auto;min-height:260px;border-radius:22px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;padding:16px 8px;gap:6px;margin:12px auto}
  .seat{position:static;transform:none;width:46%;font-size:15px;order:2}.felt>*:not(.seat){width:100%}
  .felt .cards,.demo .felt .cards{font-size:min(8vw,36px)}.demo .hand .cards{font-size:32px}.demo .box{gap:6px}.demo .row:nth-child(2){display:none}

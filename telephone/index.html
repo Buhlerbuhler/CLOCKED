@@ -13,7 +13,7 @@ button,input,select,textarea{background:var(--panel);border:1px solid var(--line
 input,textarea,select{font-size:16px;width:100%}button,select{cursor:pointer}button{font-size:.88rem}button:hover{border-color:var(--y)}button:disabled{opacity:.45;cursor:default}button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid var(--y);outline-offset:2px}
 .go,.chosen{background:var(--y);border-color:var(--y);color:#101114}.flat{background:none;border:0;padding:6px;font-size:.73rem}.flat:hover{text-decoration:underline}
 main{width:min(92%,1360px);margin:auto;padding:18px 0;text-align:center}h1,h2,h3,p{margin:0}h1,h2,h3,.letter,.clock,.code{font-weight:900;line-height:1;letter-spacing:-.055em;text-transform:uppercase}
-h1{display:flex;align-items:center;justify-content:center;font-size:min(24vw,38vh,330px);letter-spacing:-.08em;margin:.06em .07em .17em 0}h1 i{height:.727em;width:.18em;margin:0 .022em 0 .094em;background:linear-gradient(var(--y) 29%,transparent 29% 35.5%,var(--y) 35.5% 64.5%,transparent 64.5% 71%,var(--y) 71%)}
+h1{display:flex;align-items:center;justify-content:center;font-size:min(24vw,38vh,330px);letter-spacing:-.035em;font-kerning:normal;margin:.06em .035em .17em 0}h1 i{height:.727em;width:.18em;margin:0 .022em 0 .094em;background:linear-gradient(var(--y) 29%,transparent 29% 35.5%,var(--y) 35.5% 64.5%,transparent 64.5% 71%,var(--y) 71%)}
 h2{font-size:clamp(32px,5vw,80px)}h3{font-size:clamp(22px,3vw,44px)}.yellow,.letter,.code{color:var(--y)}.weak,small,p{color:var(--weak)}p{line-height:1.5;font-size:.95rem}strong{font-weight:800}
 .actions,.tags{justify-content:center;flex-wrap:wrap}.actions{margin-top:20px}.actions button{min-width:130px}.home button{min-width:155px;padding:16px}
 .box{max-width:480px;margin:auto;display:grid;gap:15px}.wide{max-width:680px}.fields,.switches{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -57,8 +57,8 @@ dialog{background:var(--bg);color:inherit;border:1px solid var(--line);border-ra
 
 .clocked-brand__name,.clocked-brand__label{border:0;text-decoration:none}
 
-h1{font-size:min(14.8vw,26vh,218px);line-height:1.08;margin:.08em .06em .15em 0;letter-spacing:-.075em}
-h1 svg{height:.77em;width:.77em;margin:0 .032em 0 .067em;transform:rotate(-6deg)}
+h1{font-size:min(14.1vw,26vh,218px);line-height:1.08;margin:.08em .035em .15em 0;letter-spacing:-.035em;font-kerning:normal}
+h1 svg{height:.77em;width:.77em;flex:none;margin:0 .005em 0 .04em;transform:rotate(-6deg)}
 p,blockquote,h2,h3,.prompt,strong{overflow-wrap:anywhere}
 .intro{letter-spacing:.14em}.playergrid,.sheet{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));max-width:980px;margin:20px auto}
 .playergrid .score{padding:18px 12px;flex-direction:column;border:1px solid var(--line)}
@@ -1525,7 +1525,7 @@ function home(){
  let room=new URLSearchParams(location.search).get('room')
  if(/^[1-9]\d{5}$/.test(room)){join(room);if(saved('phone')?.code===room)resume('phone');return}
  let buttons=['host','phone'].map(k=>/^[1-9]\d{5}$/.test(saved(k)?.code)?`<button class=flat onclick="resume('${k}')">Resume ${k==='host'?'table':'player'} · ${saved(k).code}</button>`:'').join('')
- show(`<small class=intro>Write it. Draw it. Pass it on.</small><h1 aria-label="Telephone">TELEPH<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fed500"/><circle cx="50" cy="50" r="21" fill="#101114"/>${Array.from({length:10},(_,i)=>`<circle cx="50" cy="15" r="7" fill="#101114" transform="rotate(${i*31-38} 50 50)"/>`).join('')}<path d="M15 23L31 32L20 43Z" fill="#101114"/></svg>NE</h1><div class="actions home"><button class=go onclick="setup()">Host game</button><button onclick="join()">Join game</button><button onclick="practice()">Try it solo</button></div><div class=actions>${buttons}</div>`)
+ show(`<small class=intro>Write it. Draw it. Pass it on.</small><h1 aria-label="Telephone">TELEPH<svg aria-hidden="true" viewBox="0 0 100 100"><circle cx="50" cy="50" r="49" fill="#fed500"/><circle cx="50" cy="50" r="21" fill="#101114"/>${Array.from({length:10},(_,i)=>`<circle cx="50" cy="15" r="7" fill="#101114" transform="rotate(${i*31-38} 50 50)"/>`).join('')}<path d="M10 42L24 50L10 58Z" transform="rotate(11.5 50 50)" fill="#101114"/></svg>NE</h1><div class="actions home"><button class=go onclick="setup()">Host game</button><button onclick="join()">Join game</button><button onclick="practice()">Try it solo</button></div><div class=actions>${buttons}</div>`)
 }
 function setup(){
  let pick=(id,name,vals,def)=>`<label>${name}<select id=${id}>${vals.map(n=>`<option value="${n}" ${n===def?'selected':''}>${n?n+' seconds':'No timer'}</option>`).join('')}</select></label>`

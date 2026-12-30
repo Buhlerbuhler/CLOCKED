@@ -103,10 +103,34 @@ header button:not(.go):not(.mini){background:transparent;border:none}
 .pot,#info b,h1 svg,.result{color:var(--accent)}
 .light :is(.pot,#info b,h1 svg,.result){color:var(--ink)}
 .box input{accent-color:var(--accent)}
+.showdown .felt{width:min(94vw,1240px);height:auto;min-height:0;border-radius:28px;margin:12px auto;display:flex;flex-direction:column;align-items:center;padding:16px;gap:8px}
+.showdown .felt:before{display:none}
+.showdown .bank{display:flex;width:100%;gap:8px;justify-content:center}
+.showdown .seat{position:static;transform:none;width:24%;max-width:220px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px;font-size:clamp(13px,2vh,21px)}
+.showdown .seat strong,.showdown .seat .cards,.showdown .seat.out small{grid-column:1/-1}
+.showdown .seat .cards{font-size:clamp(18px,min(3.3vw,3.8vh),42px)}
+.showdown .seat small{font-size:.95em;color:var(--accent)}
+.showdown .seat.out small,.light .showdown .seat small{color:inherit}
+.showdown .felt>.cards{font-size:min(6vw,5.5vh)}
+.showdown .seat.paid{border-color:var(--accent);cursor:pointer}
+.showdown .selected{box-shadow:0 0 0 2px var(--accent)}
+.card.winning{outline:3px solid var(--accent);outline-offset:1px;transform:translateY(-3px)}
+.showdown .cards{gap:.32em}
+.flying{position:fixed;z-index:999;top:-10px;left:-10px;width:20px;height:20px;border-radius:50%;background:#fed500;border:3px dashed #101114;box-shadow:0 0 0 1px #fed500;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ .fresh{animation:showcard .42s ease-out both}
+ @keyframes showcard{from{opacity:0;transform:translateY(-10px) rotateY(90deg)}}
+}
+@media(max-width:720px){
+ .showdown .felt{padding:10px;border-radius:15px}
+ .showdown .bank{flex-wrap:wrap}
+ .showdown .seat{width:47%}
+ .showdown .felt>.cards{font-size:7.7vw}
+}
 </style>
-<header><nav><span class=tab>Poker</span><a href="https://clock-ed.ca/">Timer</a><button onclick="document.getElementById('guide').showModal()">How to play</button></nav><div id=info></div>
+<header><nav><span class=tab>Poker</span><button onclick="document.getElementById('guide').showModal()">How to play</button></nav><div id=info></div>
 <div class=utilities><button title="Invert colours" aria-label="Invert colours" onclick="invert()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor"/></svg></button><button title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
-<dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. On each phone, open the same page, tap Join table and enter the six-digit code.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
+<dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. On each phone, open the same page, tap Join table and enter the six-digit code.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. When betting is closed by an all-in, hands turn over. Percentages estimate your share of the main pot, splitting ties. Preflop uses 5,000 simulated boards. Side pots pay separately. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
 <p id=msg role=status></p><main id=app></main><footer><div class=clocked-brand><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><small>Play chips only</small></footer>
 <script>
 function invert(){document.documentElement.classList.toggle('light')}
@@ -114,7 +138,7 @@ function winner(p){return p.name+(p.name.toLowerCase()==='you'?' win':' wins')}
 
 const $=id=>document.getElementById(id), show=s=>$('app').innerHTML=s, note=s=>$('msg').textContent=s
 const ranks='23456789TJQKA',suits='♣♦♥♠',types=['High card','One pair','Two pair','Three of a kind','Straight','Flush','Full house','Four of a kind','Straight flush']
-function card(c){return c==null?'<span class="card blank"></span>':'<span class="card '+([1,2].includes(c%4)?'red':'')+'">'+ranks[c>>2].replace('T','10')+'<i>'+suits[c%4]+'</i></span>'}
+function card(c){return c==null?'<span class="card blank"></span>':'<span data-card="'+c+'" class="card '+([1,2].includes(c%4)?'red':'')+'">'+ranks[c>>2].replace('T','10')+'<i>'+suits[c%4]+'</i></span>'}
 function cards(cs,n=cs.length){return '<div class=cards>'+Array.from({length:n},(_,i)=>card(cs[i])).join('')+'</div>'}
 function five(a){
  let r=a.map(c=>(c>>2)+2).sort((a,b)=>b-a),f=a.every(c=>c%4===a[0]%4),u=[...new Set(r)],s=u.length===5?(r[0]-r[4]===4?r[0]:r.join()==='14,5,4,3,2'?5:0):0
@@ -135,19 +159,99 @@ function pay(p,n){n=Math.min(p.chips,n);p.chips-=n;p.bet+=n;p.total+=n;g.pot+=n}
 function deal(){
  let P=g.players,N=P.filter(funded).length;if(N<2||g.turn>=0)return
  deck=Array.from({length:52},(_,i)=>i);for(let i=51;i;i--){let j=rand(i+1);[deck[i],deck[j]]=[deck[j],deck[i]]}
- holes={};g.hand++;g.stage='Preflop';g.board=[];g.last='Blinds posted';g.result='';g.reveal={};g.dealer=next(g.dealer,funded);g.high=g.min=g.bb
+ holes={};g.hand++;g.stage='Preflop';g.board=[];g.last='Blinds posted';g.result='';g.reveal={};g.running=false;g.odds={};g.best={};g.payout={};g.dealer=next(g.dealer,funded);g.high=g.min=g.bb
  for(let p of P){p.fold=!p.chips;p.bet=p.total=0;p.at=-1;if(!p.fold)holes[p.id]=[deck.pop(),deck.pop()]}
  let sb=N===2?g.dealer:next(g.dealer,able),bb=next(sb,able);pay(P[sb],g.bb/2);pay(P[bb],g.bb);advance(bb)
 }
+// Rank seven cards for the odds display. Settlement still uses exhaustive five-card scoring.
+function strength(cards){
+ let n=Array(15).fill(0),s=[0,0,0,0],m=0
+ for(let c of cards){let r=(c>>2)+2;n[r]++;s[c%4]|=1<<r;m|=1<<r}
+ function straight(bits){
+  if(bits&16384)bits|=2
+  for(let i=14;i>=5;i--)if(((bits>>(i-4))&31)===31)return i
+  return 0
+ }
+ let groups=[[],[],[],[],[]],all=[],flush=[]
+ for(let r=14;r>=2;r--)if(n[r]){groups[n[r]].push(r);all.push(r)}
+ for(let bits of s){let f=all.filter(r=>bits&(1<<r));if(f.length>=5){flush=f;let hi=straight(bits);if(hi)return 8*15**5+hi*15**4;break}}
+ const pack=(t,a)=>[0,1,2,3,4].reduce((v,i)=>15*v+(a[i]||0),t)
+ let [,singles,pairs,trips,quads]=groups
+ if(quads.length)return pack(7,[quads[0],all.find(x=>x!==quads[0])])
+ if(trips.length&&(trips.length>1||pairs.length))return pack(6,[trips[0],Math.max(trips[1]||0,pairs[0]||0)])
+ if(flush.length)return pack(5,flush)
+ let hi=straight(m);if(hi)return pack(4,[hi])
+ if(trips.length)return pack(3,[trips[0],...singles.slice(0,2)])
+ if(pairs.length>=2)return pack(2,[...pairs.slice(0,2),all.find(x=>x!==pairs[0]&&x!==pairs[1])])
+ return pairs.length?pack(1,[pairs[0],...singles.slice(0,3)]):pack(0,all)
+}
+function equity(board,reveal){
+ let ids=Object.keys(reveal),known=new Set([...board,...Object.values(reveal).flat()])
+ let pool=Array.from({length:52},(_,i)=>i).filter(c=>!known.has(c)),counts=ids.map(()=>0),runs=0
+ function trial(extra){
+  let values=ids.map(id=>strength([...board,...extra,...reveal[id]])),best=Math.max(...values),ties=values.filter(x=>x===best).length
+  values.forEach((v,i)=>{if(v===best)counts[i]+=1/ties});runs++
+ }
+ if(!board.length){
+  for(let j=0;j<5000;j++){
+   for(let i=0;i<5;i++){let k=i+Math.floor(Math.random()*(pool.length-i));[pool[i],pool[k]]=[pool[k],pool[i]]}
+   trial(pool.slice(0,5))
+  }
+ }else if(board.length===3){for(let i=0;i<pool.length;i++)for(let j=0;j<i;j++)trial([pool[i],pool[j]])}
+ else if(board.length===4)pool.forEach(c=>trial([c]))
+ else trial([])
+ return Object.fromEntries(ids.map((id,i)=>[id,(100*counts[i]/runs).toFixed(1)+'%']))
+}
+function revealStep(){
+ g.firstReveal=!g.running;g.running=true
+ for(let p of g.players.filter(live))g.reveal[p.id]=holes[p.id]
+ g.odds=equity(g.board,g.reveal)
+}
+let timer
+function afterRender(){
+ clearTimeout(timer)
+ if(g.running){
+  timer=setTimeout(()=>{
+   if(g.board.length===5)end()
+   else{street();revealStep()}
+   publish()
+  },2000)
+ }else if(g.result){
+  let pot=document.querySelector('.pot')
+  if(!pot||!pot.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+  let from=pot.getBoundingClientRect()
+  let nextButton=document.querySelector('.table>button')
+  if(nextButton){nextButton.disabled=true;setTimeout(()=>nextButton.disabled=false,1350)}
+  document.querySelectorAll('.paid').forEach(seat=>{
+   let to=seat.getBoundingClientRect()
+   for(let i=0;i<5;i++){
+    let chip=document.createElement('span');chip.className='flying';document.body.append(chip)
+    let anim=chip.animate([{transform:'translate('+(from.left+from.width/2)+'px,'+(from.top+from.height/2)+'px)'},{transform:'translate('+(to.left+to.width/2)+'px,'+(to.top+to.height/2)+'px) rotate(260deg)'}],{delay:350+i*90,duration:620,easing:'ease-in-out',fill:'both'})
+    anim.onfinish=()=>chip.remove()
+   }
+  })
+ }
+}
+function focusWinner(id){
+ let best=g.best[id]
+ document.querySelectorAll('[data-card]').forEach(c=>c.classList.toggle('winning',best.includes(Number(c.dataset.card))))
+ document.querySelectorAll('.paid').forEach(s=>s.classList.toggle('selected',s.dataset.player===id))
+}
+
 function advance(i){
  let P=g.players,A=P.filter(able)
  if(P.filter(live).length===1)return end()
  if(A.length===1)g.high=Math.max(...P.filter(live).map(p=>p.bet))
  g.turn=next(i,p=>able(p)&&(p.bet<g.high||A.length>1&&p.at<0))
  if(g.turn>=0)return
+ if(A.length<=1)return revealStep()
  if(g.board.length===5)return end()
+ street();advance(g.dealer)
+}
+function street(){
+ let P=g.players
  for(let p of P){p.bet=0;p.at=-1}
- g.high=0;g.min=g.bb;deck.pop();g.board.push(...deck.splice(-(!g.board.length?3:1)));g.stage=({3:'Flop',4:'Turn',5:'River'})[g.board.length];advance(g.dealer)
+ g.high=0;g.min=g.bb;deck.pop();g.board.push(...deck.splice(-(!g.board.length?3:1)));g.stage=({3:'Flop',4:'Turn',5:'River'})[g.board.length]
 }
 function limits(t,p){return {max:p.bet+p.chips,min:t.high>=t.bb?t.high+t.min:t.bb,can:t.players.filter(able).length>1&&(p.at<0||t.high-p.at>=t.min)}}
 function act(id,action,n,rev){
@@ -161,6 +265,7 @@ function act(id,action,n,rev){
  p.at=p.bet;g.last=p.name+' '+word;advance(g.turn);return true
 }
 function end(){
+ g.running=false;g.odds={};
  let P=g.players,L=P.filter(live),values={},wins={},prev=0
  if(L.length>1)for(let p of L){g.reveal[p.id]=holes[p.id];values[p.id]=score([...g.board,...holes[p.id]])}
  for(let level of [...new Set(P.map(p=>p.total))].sort((a,b)=>a-b)){
@@ -169,6 +274,14 @@ function end(){
  let best=Math.max(...contenders.map(p=>values[p.id]||0)),w=contenders.filter(p=>(values[p.id]||0)===best)
  let order=p=>(P.indexOf(p)-g.dealer+P.length-1)%P.length
  w.sort((a,b)=>order(a)-order(b)).forEach((p,i)=>{let n=Math.floor(amount/w.length)+(i<amount%w.length);p.chips+=n;wins[p.id]=(wins[p.id]||0)+n})
+ }
+ g.payout=wins
+ for(let p of L)if(wins[p.id]&&values[p.id]){
+  let all=[...g.board,...holes[p.id]]
+  outer:for(let i=6;i>0;i--)for(let j=i-1;j>=0;j--){
+   let fiveCards=all.filter((_,k)=>k!==i&&k!==j)
+   if(five(fiveCards)===values[p.id]){g.best[p.id]=fiveCards;break outer}
+  }
  }
  g.result=L.filter(p=>wins[p.id]).map(p=>winner(p)+' '+wins[p.id]+(values[p.id]?' · '+types[Math.floor(values[p.id]/15**5)]:'')).join(' / ')
  g.stage=L.length>1?'Showdown':'Hand over';g.turn=-1;g.pot=0;P.forEach(p=>p.bet=0)
@@ -181,11 +294,28 @@ function start(){deal();publish()}
 function table(){
  $('info').innerHTML=mode==='demo'?'Practice · <button class=mini onclick="location.reload()">Exit</button>':'Room &nbsp;<b style="font-size:24px;letter-spacing:3px">'+code+'</b> <button class=mini onclick="closeTable()">End room</button>'
  let P=g.players,N=P.length,a=P[g.turn],can=P.filter(funded).length>=2
+ let showing=Object.keys(g.reveal||{}).length>0
  let seats=P.map((p,i)=>{let angle=2*Math.PI*i/N,hand=g.reveal?.[p.id]
- return `<div class="seat ${a===p?'active':''} ${p.fold?'out':''}" style="left:${50-49*Math.sin(angle)}%;top:${50+49*Math.cos(angle)}%"><strong>${g.dealer===i?'Ⓓ ':''}${p.name}</strong><div><span class=chip></span> ${p.chips}</div><small>${hand?hand.map(c=>ranks[c>>2]+suits[c%4]).join(' '):p.fold?'Folded':g.turn>=0&&!p.chips?'All in':p.bet?'Bet '+p.bet:a===p?'To act':' '}</small></div>`}).join('')
- show(`<div class=table><small>HAND ${g.hand} &nbsp; / &nbsp; BLINDS ${g.bb/2} / ${g.bb} &nbsp; / &nbsp; ${g.stage.toUpperCase()}</small><div class=felt>${seats}${g.hand?`<div class=pot>${g.pot?'Pot '+g.pot:g.stage}</div>${cards(g.board,5)}<b>${a?a.name+' to act':g.last}</b>`:`<small>JOIN ON YOUR PHONE</small><h2 style="font-size:clamp(28px,7vw,100px);letter-spacing:6px">${code}</h2><b>${N} / 8 seated</b><p>Open this page and tap Join table</p>`}</div><div class=result>${g.result||g.last}</div>${a?mode==='demo'&&a.id===uid?'<div class=box>'+controls(g,a,holes[uid])+'</div>':mode==='demo'?cards(holes[uid]):'<button class=mini onclick="forceFold()">Fold absent player</button>':can?'<button class=go onclick="this.disabled=true;start()">Deal '+(g.hand?'next hand':'first hand')+'</button>':g.hand?'<h2>'+winner(P.find(funded))+' the table</h2><button onclick="resetGame()">Play again</button>':'Waiting for at least two players'}</div>`)
+ return `<div data-player="${p.id}" class="seat ${g.payout?.[p.id]?'paid':''} ${a===p?'active':''} ${p.fold?'out':''}" style="left:${50-49*Math.sin(angle)}%;top:${50+49*Math.cos(angle)}%"><strong>${g.dealer===i?'Ⓓ ':''}${p.name}</strong>${hand?cards(hand):''}<div><span class=chip></span> ${p.chips}</div><small>${hand?(g.odds[p.id]||(g.payout[p.id]?'+'+g.payout[p.id]:'')):p.fold?'Folded':g.turn>=0&&!p.chips?'All in':p.bet?'Bet '+p.bet:a===p?'To act':' '}</small></div>`})
+ let cut=Math.ceil(P.length/2)
+ let bank=arr=>'<div class=bank>'+arr.join('')+'</div>'
+ let subtitle=g.running?(g.board.length?'Main pot equity':'Estimated main pot equity'):a?a.name+' to act':Object.keys(g.best||{}).length>1?'Select a winner to see their five cards':g.last
+ show(`<div class="table ${showing?'showdown':''}"><small>HAND ${g.hand} &nbsp; / &nbsp; BLINDS ${g.bb/2} / ${g.bb} &nbsp; / &nbsp; ${g.stage.toUpperCase()}</small><div class=felt>${showing?bank(seats.slice(cut)):seats.join('')}${g.hand?`<div class=pot>${g.pot?'Pot '+g.pot:g.stage}</div>${cards(g.board,5)}<b>${subtitle}</b>`:`<small>JOIN ON YOUR PHONE</small><h2 style="font-size:clamp(28px,7vw,100px);letter-spacing:6px">${code}</h2><b>${N} / 8 seated</b><p>Open this page and tap Join table</p>`}${showing?bank(seats.slice(0,cut)):''}</div><div class=result>${g.running?'All in · '+g.stage:g.result||g.last}</div>${g.running?'':a?mode==='demo'&&a.id===uid?'<div class=box>'+controls(g,a,holes[uid])+'</div>':mode==='demo'?cards(holes[uid]):'<button class=mini onclick="forceFold()">Fold absent player</button>':can?'<button class=go onclick="this.disabled=true;start()">Deal '+(g.hand?'next hand':'first hand')+'</button>':g.hand?'<h2>'+winner(P.find(funded))+' the table</h2><button onclick="resetGame()">Play again</button>':'Waiting for at least two players'}</div>`)
+ if(showing){
+  let winners=Object.keys(g.best)
+  if(winners.length)focusWinner(winners[0])
+  document.querySelectorAll('.paid').forEach(seat=>{
+   seat.onclick=()=>focusWinner(seat.dataset.player)
+   if(winners.length>1){seat.tabIndex=0;seat.setAttribute('role','button');seat.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();seat.click()}}}
+  })
+  if(g.running){
+   let count=g.board.length===3?3:1
+   let fresh=!g.firstReveal?[...document.querySelectorAll('.felt>.cards .card[data-card]')].slice(-count):document.querySelectorAll('.seat .card')
+   fresh.forEach(c=>c.classList.add('fresh'))
+  }
+ }
 }
-async function closeTable(){if(!busy&&confirm('End this game and delete room data?')){busy=true;try{await F.remove(path(''));window.onbeforeunload=null;location.reload()}catch(e){busy=false;fail(e)}}}
+async function closeTable(){if(!busy&&confirm('End this game and delete room data?')){busy=true;try{clearTimeout(timer);await F.remove(path(''));window.onbeforeunload=null;location.reload()}catch(e){busy=false;fail(e)}}}
 function resetGame(){let P=g.players;init(g.stack,g.bb);P.forEach(p=>add(p.id,p.name));publish()}
 function forceFold(){let p=g.players[g.turn];if(!busy&&confirm('Fold '+p.name+'?')&&act(p.id,'fold',0,g.rev))publish()}
 function controls(t,p,h){
@@ -196,7 +326,7 @@ function phone(){
  let t=view,p=t?.players?.find(p=>p.id===uid);if(!p)return
  $('info').textContent='Room '+code
  let h=own?.hand===t.hand?own.cards:[],a=t.players[t.turn]
- show(`<div class=box><small>${t.stage} · Pot ${t.pot} · Bet ${p.bet}</small>${cards(t.board||[],5)}<h2>${t.result||(!t.hand?'Waiting for the deal':p.fold?'Folded':a===p?'Your turn':a?a.name+' to act':'Hand over')}</h2>${t.hand&&!h.length&&!p.fold?'Dealing…':controls(t,p,h)}<p>${t.last}</p></div>`)
+ show(`<div class=box><small>${t.stage} · Pot ${t.pot} · Bet ${p.bet}</small>${cards(t.board||[],5)}<h2>${t.running?(p.fold?'Folded':'All in · '+t.odds[uid]+' main pot equity'):t.result||(!t.hand?'Waiting for the deal':p.fold?'Folded':a===p?'Your turn':a?a.name+' to act':'Hand over')}</h2>${t.hand&&!h.length&&!p.fold?'Dealing…':controls(t,p,h)}<p>${t.last}</p></div>`)
 }
 async function move(action,n=0){
  let t=mode==='demo'?g:view,p=t.players[t.turn]
@@ -236,10 +366,10 @@ async function drain(){
 }
 async function publish(){
  g.rev++;if(mode==='demo'){
- table();let a=g.players[g.turn];if(a&&a.id!==uid)setTimeout(()=>{if(act(a.id,g.high-a.bet>200&&rand(2)?'fold':'call',0,g.rev))publish()},650);return
+ table();afterRender();let a=g.players[g.turn];if(a&&a.id!==uid)setTimeout(()=>{if(act(a.id,g.high-a.bet>200&&rand(2)?'fold':'call',0,g.rev))publish()},650);return
  }
  busy=true
- try{await F.update(path(''),{table:g,hands:Object.fromEntries(Object.entries(holes).map(([id,cards])=>[id,{cards,hand:g.hand}]))});table();busy=false;drain()}
+ try{await F.update(path(''),{table:g,hands:Object.fromEntries(Object.entries(holes).map(([id,cards])=>[id,{cards,hand:g.hand}]))});table();afterRender();busy=false;drain()}
  catch(e){fail(e)}
 }
 function send(m){return F.set(path('inbox/'+uid),JSON.stringify({...m,nonce:rand(10000000)}))}

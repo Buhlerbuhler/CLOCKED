@@ -127,11 +127,16 @@ header button:not(.go):not(.mini){background:transparent;border:none}
  .showdown .seat{width:47%}
  .showdown .felt>.cards{font-size:7.7vw}
 }
+footer{min-height:52px;color:var(--accent)}
+.light footer{color:var(--ink)}
+footer .clocked-help{text-decoration:none}
+footer .clocked-help:hover{text-decoration:underline}
 </style>
-<header><nav><span class=tab>Poker</span><button onclick="document.getElementById('guide').showModal()">How to play</button></nav><div id=info></div>
+<link rel="stylesheet" href="https://clock-ed.ca/assets/clocked-help.css">
+<header><nav><span class=tab>Poker</span></nav><div id=info></div>
 <div class=utilities><button title="Invert colours" aria-label="Invert colours" onclick="invert()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="7" stroke="currentColor" stroke-width="1.8"/><path d="M10 3a7 7 0 0 0 0 14Z" fill="currentColor"/></svg></button><button title="Fullscreen" aria-label="Fullscreen" onclick="document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7V2H7M13 2H18V7M18 13V18H13M7 18H2V13"/></svg></button></div></header>
 <dialog id=guide style="max-width:min(90vw,440px);background:var(--bg);color:inherit;border-radius:8px;line-height:1.6"><h2>Texas Hold’em</h2><br><p>Host on a shared screen. Keep it open while you play. On each phone, open the same page, tap Join table and enter the six-digit code.</p><br><p>Use your two cards and the five shared cards to make the best five-card hand. Check or call to stay in, raise to increase the bet, or fold to sit out the hand.</p><br><p>Practice plays against three computer players. When betting is closed by an all-in, hands turn over. Percentages estimate your share of the main pot, splitting ties. Preflop uses 5,000 simulated boards. Side pots pay separately. All chips are for play only.</p><br><button class=go onclick="this.closest('dialog').close()">Close</button></dialog>
-<p id=msg role=status></p><main id=app></main><footer><div class=clocked-brand><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><small>Play chips only</small></footer>
+<p id=msg role=status></p><main id=app></main><footer><div class="clocked-brand clocked-brand--fixed"><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><button class="clocked-help mini" type="button" onclick="document.getElementById('guide').showModal()">HOW TO</button></footer>
 <script>
 function invert(){document.documentElement.classList.toggle('light')}
 function winner(p){return p.name+(p.name.toLowerCase()==='you'?' win':' wins')}

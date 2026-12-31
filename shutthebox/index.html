@@ -92,11 +92,11 @@ th{position:sticky;top:0;color:var(--weak);font-size:.72rem;text-transform:upper
  @keyframes flip{0%{transform:rotateX(0);background:var(--y);color:#101114}48%{transform:rotateX(-86deg)}}
 }
 @media(max-width:700px){
- h1{font-size:11.6vw;margin-top:.24em}.tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
- .tile{height:clamp(51px,9svh,85px);font-size:clamp(30px,5.5svh,52px)}
+ h1{font-size:11.6vw;margin-top:.24em}.tiles{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ .tile{height:clamp(51px,9svh,85px);font-size:min(8vw,5.5svh,46px)}
  .arena{gap:13px}.arena h2{font-size:32px}.playbar{gap:14px 25px}.playbar .actions{width:100%;flex-wrap:nowrap}
  .playbar .actions button{flex:1;min-height:48px;font-size:.84rem;padding:12px 7px}
- .rankbox>div{padding:6px 9px;gap:7px;font-size:13px}.strip span{width:23px;height:32px}
+ .rankbox>div{padding:6px 9px;gap:7px;font-size:13px}.strip span{width:min(6vw,23px);height:32px}
  td,th{padding:10px 8px}.arena small{font-size:.68rem}.home button{width:min(84vw,320px)}
 }
 @media(max-height:520px) and (orientation:landscape){
@@ -145,17 +145,17 @@ header.group-nav{display:flex;align-items:center;justify-content:space-between;f
 .caption{display:flex;justify-content:space-between;gap:4px;align-items:center;font-size:clamp(13px,2.2vh,27px)}
 .caption strong{overflow-wrap:anywhere;line-height:1}.caption span{font-size:clamp(11px,1.5vh,18px);white-space:nowrap;font-weight:700}
 .active{border-color:var(--y);background:#302c17}.active .caption{color:var(--y)}.finished:not(.active){opacity:.55}
-.rack{display:grid;grid-template-columns:repeat(10,1fr);gap:.35vw;flex:1;min-height:0}
+.rack{display:grid;grid-template-columns:repeat(12,1fr);gap:.35vw;flex:1;min-height:0}
 .rack b{display:grid;place-items:center;border-radius:5px;background:var(--fg);color:var(--bg);box-shadow:inset 0 -4px #0003;font-size:min(2vw,3vh);font-weight:900}
 .rack .down{color:#898b92;background:#303138;box-shadow:inset 0 4px #0004;text-decoration:line-through}
 .rack .picked{background:var(--y)}
 .assist{width:fit-content;margin:auto;font-size:13px;color:var(--weak)}
 .many{grid-template-columns:31% 1fr 31%;grid-template-areas:"left centre right";grid-template-rows:1fr}
 .bank{display:grid;grid-auto-rows:1fr;gap:.65vh;min-height:0}
-.bank .rack b{font-size:min(1.6vw,2.9vh)}.bank .seat{max-height:15vh;align-self:center;height:100%}
+.bank .rack b{font-size:min(1.4vw,2.7vh)}.bank .seat{max-height:15vh;align-self:center;height:100%}
 .many h2{font-size:min(4vw,6vh)}
 @media(min-width:851px){
- :is(.east,.west) .rack{grid-template-columns:1fr;grid-template-rows:repeat(10,1fr);gap:.5vh;width:min(9vh,90%);margin:auto}
+ :is(.east,.west) .rack{grid-template-columns:1fr;grid-template-rows:repeat(12,1fr);gap:.5vh;width:min(9vh,90%);margin:auto}
  :is(.east,.west) .caption{flex-direction:column}
 }
 @media(max-width:850px){
@@ -171,9 +171,9 @@ header.group-nav{display:flex;align-items:center;justify-content:space-between;f
 <footer><div class=clocked-brand><span class=clocked-brand__name>CLOCKED</span><span class=clocked-brand__label>CLASSTOOLS</span></div><button class=flat onclick="$('help').showModal()">How to</button></footer>
 <dialog id=help><h3>How to play</h3>
 <p>Host on a TV or laptop and join on separate phones. Or choose One device to play solo or pass the screen around. Keep the host screen open. Use Resume in the same browser to reconnect.</p>
-<p>Each round starts with one group roll. Everyone has their own tiles 1–10. Choose tiles adding up to the shared total and tap Close tiles. For 7 you could close 7, 2 + 5 or 1 + 2 + 4. On one device, pass it around for these choices.</p>
-<p>Once everyone has chosen, take turns in join order. Roll two dice, close matching tiles and pass the dice. Your tiles stay closed for the round.</p>
-<p>If you cannot match a roll, your open tiles count as points and you sit out until the next round. Shut the box to score zero. The lowest total after all rounds wins. Tied players share the win.</p>
+<p>Every trip around the table starts with a group roll. Everyone has their own tiles 1–12. Choose tiles adding up to the shared total and tap Close tiles. For 7 you could close 7, 2 + 5 or 1 + 2 + 4. On one device, pass it around for these choices.</p>
+<p>Once everyone has chosen, take turns in join order. Roll two dice, close matching tiles and pass the dice. After each remaining player has rolled once, everyone still in the round plays another group roll. Your tiles stay closed until the next round.</p>
+<p>If you cannot match a group or individual roll, your open tiles count as points and you sit out until the next round. Shut the box to score zero. The lowest total after all rounds wins. Tied players share the win.</p>
 <button class=go onclick="$('help').close()">Got it</button></dialog>
 <script>
 /* QRCode for JavaScript, Copyright (c) 2009 Kazuhiko Arase, MIT License.
@@ -1485,7 +1485,7 @@ function home(){
  let buttons=['host','phone'].map(k=>/^[1-9]\d{5}$/.test(saved(k)?.code)?`<button class=flat onclick="resume('${k}')">Resume ${k==='host'?'table':'player'} · ${saved(k).code}</button>`:'').join('')
  show(`<small>Roll the dice. Close the tiles.</small><h1 aria-label="Shut the Box">SHUT THE <span>B${die(4)}X</span></h1>
  <div class="actions home"><button class=go onclick="setup(false)">Host game</button><button onclick="join()">Join game</button><button onclick="setup(true)">One device</button></div>
- <div class=strip aria-hidden=true>${range(10).map(n=>'<span>'+n+'</span>').join('')}</div><div class=actions>${buttons}</div>`)
+ <div class=strip aria-hidden=true>${range(12).map(n=>'<span>'+n+'</span>').join('')}</div><div class=actions>${buttons}</div>`)
 }
 function setup(local){
  note('')
@@ -1493,12 +1493,12 @@ function setup(local){
  ${local?'<label>Players · one per line<textarea rows=4 id=names placeholder="Leave blank for solo play" maxlength=250></textarea></label>':''}
  <div>
  <label>Rounds<select id=rounds>${[1,3,5,10].map(n=>`<option ${n===3?'selected':''}>${n}</option>`).join('')}</select></label></div>
- <p>Group roll first · One roll per turn · Tiles 1–10 · Lowest score wins</p>
+ <p>Group roll each lap · One roll per turn · Tiles 1–12 · Lowest score wins</p>
  <button class=go onclick="${local?'localGame()':'host()'}">${local?'Start game':'Create room'}</button><button class=flat onclick="back()">Back</button></div>`)
 }
 const player=(id,name)=>({id,name,scores:[]})
 function newGame(rounds){
- return {size:10,rounds,phase:'lobby',players:[],round:1,turn:0,open:[],dice:[],pick:[],rev:0,until:0,serial:0,reason:''}
+ return {size:12,rounds,phase:'lobby',players:[],round:1,turn:0,open:[],dice:[],pick:[],rev:0,until:0,serial:0,reason:''}
 }
 function localGame(){
  let names=$('names').value.split(/\n/).map(x=>x.trim()).filter(Boolean)
@@ -1509,37 +1509,62 @@ function localGame(){
 }
 function begin(){
  if(!['final','lobby'].includes(G.phase)||G.players.length<(role==='local'?1:2))return
- G.size=10;G.players.forEach(p=>p.scores=[]);G.round=1;G.turn=0;fresh();commit()
+ G.size=12;G.players.forEach(p=>p.scores=[]);G.round=1;G.turn=0;fresh();commit()
 }
 function fresh(){
- for(const p of G.players){p.open=range(10);p.ready=false;p.done=false}
- Object.assign(G,{turn:0,open:G.players[0].open,phase:'group',pick:[],dice:[randomDie(),randomDie()],reason:'',until:0})
+ G.size=12
+ for(const p of G.players){p.open=range(G.size);p.done=false}
+ groupRoll()
+}
+function score(p){
+ if(p.done)return
+ p.done=true;p.scores.push(sum(p.open))
+}
+function groupRoll(){
+ Object.assign(G,{phase:'group',pick:[],dice:[randomDie(),randomDie()],reason:'',until:0,groupEnd:false})
  G.serial++
+ for(const p of G.players){
+  if(!p.done&&!possible(p.open,sum(G.dice)))score(p)
+  p.ready=p.done
+ }
+ resolveGroup()
+}
+function resolveGroup(){
+ let i=G.players.findIndex(p=>!p.ready)
+ if(i>=0){G.turn=i;G.open=G.players[i].open;return}
+ let first=G.players.findIndex(p=>!p.done)
+ if(first>=0)return pass(first)
+ Object.assign(G,{phase:'over',groupEnd:true,reason:'Round complete',until:now()+3600})
 }
 function nextSeat(t){
- for(let step=1;step<=t.players.length;step++){
-  let i=(t.turn+step)%t.players.length
-  if(!t.players[i].done)return i
- }
- return -1
+ return t.players.findIndex((p,i)=>i>t.turn&&!p.done)
+}
+function rotateSeat(){
+ let i=nextSeat(G)
+ if(i<0)groupRoll()
+ else pass(i)
 }
 function pass(i){
  Object.assign(G,{turn:i,open:G.players[i].open,phase:'roll',pick:[],dice:[],reason:'',until:0})
 }
-function opening(id,m){
+function sharedClose(id,m){
  let p=G.players.find(x=>x.id===id)
- if(!p||p.ready||m.a!=='close'||!legalPick({open:p.open,dice:G.dice},m.n)||sum(m.n)!==sum(G.dice))return false
+ if(!p||p.ready||p.done||m.a!=='close'||!legalPick({open:p.open,dice:G.dice},m.n)||sum(m.n)!==sum(G.dice))return false
  p.open=p.open.filter(n=>!m.n.includes(n));p.ready=true
- let i=G.players.findIndex(x=>!x.ready)
- if(i<0)pass(0)
- else{G.turn=i;G.open=G.players[i].open}
- // Keep one revision for simultaneous submissions. Each seat can close only once.
- commit(i<0);return true
+ if(!p.open.length)score(p)
+ resolveGroup()
+ // All seats submit against the same revision until the group roll ends.
+ commit(G.phase!=='group');return true
 }
 function fillSeat(i){
  let p=G.players[i],rev=G.rev,total=sum(G.dice)
- if(G.phase!=='group'||p.ready||!confirm('Choose opening tiles for '+p.name+'?')||p.ready||rev!==G.rev)return
- opening(p.id,{a:'close',n:total<=10?[total]:[10,total-10]})
+ if(G.phase!=='group'||p.ready||!confirm('Choose matching tiles for '+p.name+'?')||p.ready||rev!==G.rev)return
+ let tiles=[]
+ for(let j=p.open.length-1;j>=0&&total;j--){
+  let n=p.open[j]
+  if(n<=total&&possible(p.open.slice(0,j),total-n)){tiles.push(n);total-=n}
+ }
+ sharedClose(p.id,{a:'close',n:tiles})
 }
 function randomDie(){let x;do{x=crypto.getRandomValues(new Uint8Array(1))[0]}while(x>=252);return 1+x%6}
 function possible(open,target){
@@ -1552,20 +1577,19 @@ function legalPick(t,arr){
 }
 function stopTurn(reason){
  let p=G.players[G.turn]
- p.done=true;p.scores.push(sum(p.open))
+ score(p)
  G.phase='over';G.reason=reason;G.pick=[];G.until=now()+3200
 }
 function advance(){
  if(G.phase!=='over')return
- let i=nextSeat(G)
- if(i>=0)pass(i)
+ if(G.players.some(p=>!p.done))rotateSeat()
  else if(G.round===G.rounds){G.phase='final';G.until=0}
  else{G.round++;fresh()}
  commit()
 }
 function apply(id,m){
  if(!m||m.rev!==G.rev)return false
- if(G.phase==='group')return opening(id,m)
+ if(G.phase==='group')return sharedClose(id,m)
  if(G.players[G.turn]?.id!==id)return false
  if(m.a==='roll'&&G.phase==='roll'&&m.n===2){
   G.dice=[randomDie(),randomDie()];G.serial++;G.phase='choose'
@@ -1575,7 +1599,7 @@ function apply(id,m){
   if(m.a!=='close'||sum(m.n)!==sum(G.dice))return false
   G.open=G.players[G.turn].open=G.open.filter(n=>!m.n.includes(n));G.pick=[]
   if(!G.open.length)stopTurn('Box shut!')
-  else pass(nextSeat(G))
+  else rotateSeat()
  }else return false
  commit();return true
 }
@@ -1623,10 +1647,11 @@ function send(a,n){
  }
  F.set(path('inbox/'+uid),JSON.stringify(m)).catch(e=>{waiting=false;updateButtons();error(e)})
 }
+function myBoard(){return group()&&role==='phone'?T.players[playerIndex].open:T.open}
 function choose(n){
  if(!mine()||!choosing()||waiting)return
  let next=selected.includes(n)?selected.filter(k=>k!==n):[...selected,n]
- if(!legalPick(T,next))return
+ if(!legalPick({open:myBoard(),dice:T.dice},next))return
  selected=next;updateButtons();if(!group())send('select',selected)
 }
 function updateButtons(){
@@ -1635,7 +1660,7 @@ function updateButtons(){
  document.querySelectorAll('.tile').forEach(el=>{
   let n=Number(el.dataset.n),on=selected.includes(n)
   el.classList.toggle('on',on);el.setAttribute('aria-pressed',String(on))
-  el.disabled=!can||!T.open.includes(n)||!on&&n>remaining
+  el.disabled=!can||!myBoard().includes(n)||!on&&n>remaining
  })
  if($('closeTiles'))$('closeTiles').disabled=!can||remaining!==0
  if($('selection'))$('selection').textContent=selected.length?selected.join(' + ')+' = '+sum(selected)+(remaining?' · '+remaining+' left':''):'Select tiles totalling '+sum(T.dice)
@@ -1654,7 +1679,7 @@ function tick(){
 function lobby(){
  if(role==='phone')return show(`<div class=box><h2>You're in</h2><p>Waiting for the host to start.</p>${roster()}</div>`)
  let n=T.players.length
- show(`<div class=lobby><div class=stack>${qr(code)}<small>Scan to join · clock-ed.ca/shutthebox</small><div class=code>${code}</div></div><div><h3>${n} / 12 players</h3>${roster()}<p>Group roll first · One roll per turn · ${T.rounds} round${T.rounds===1?'':'s'} · Lowest score wins</p><div class=actions><button class=go onclick="begin()" ${n<2?'disabled':''}>${n<2?'Waiting for players':'Start game'}</button></div></div></div>`)
+ show(`<div class=lobby><div class=stack>${qr(code)}<small>Scan to join · clock-ed.ca/shutthebox</small><div class=code>${code}</div></div><div><h3>${n} / 12 players</h3>${roster()}<p>Group roll each lap · One roll per turn · ${T.rounds} round${T.rounds===1?'':'s'} · Lowest score wins</p><div class=actions><button class=go onclick="begin()" ${n<2?'disabled':''}>${n<2?'Waiting for players':'Start game'}</button></div></div></div>`)
 }
 function final(){
  let list=[...T.players].sort((a,b)=>sum(a.scores)-sum(b.scores)),best=sum(list[0].scores),wins=list.filter(p=>sum(p.scores)===best)
@@ -1685,20 +1710,20 @@ function render(){
  lastRoll=T.serial
  let next=nextSeat(T),ready=T.players.filter(x=>x.ready).length
  let headline=group()?role==='local'?esc(p.name)+' · Group roll':'Group roll':over?T.reason:role==='phone'&&mine()||p.name.toLowerCase()==='you'?'Your turn':esc(p.name)+'’s turn'
- let tip=group()?ready+' / '+T.players.length+' ready':over?esc(p.name)+' · '+sum(T.open)+(sum(T.open)===1?' point · ':' points · ')+(next>=0?'Up next · '+esc(T.players[next].name):T.round===T.rounds?'Final scores':'Next round')+' in <span id=time></span>':rolling?'Up to roll':'Choosing tiles'
+ let tip=group()?(ready-T.players.filter(x=>x.done).length)+' / '+T.players.filter(x=>!x.done).length+' ready':T.groupEnd?(T.round===T.rounds?'Final scores':'Next round')+' in <span id=time></span>':over?esc(p.name)+' · '+sum(T.open)+(sum(T.open)===1?' point · ':' points · ')+(next>=0?'Up next · '+esc(T.players[next].name):T.players.some(x=>!x.done)?'Group roll':T.round===T.rounds?'Final scores':'Next round')+' in <span id=time></span>':rolling?'Up to roll':'Choosing tiles'
  let dice=`<div class="dice ${animate?'toss':''} ${rolling?'dim':''}">${(rolling?[3,4]:T.dice).map(die).join('')}</div>
  ${rolling?'':`<div class=total><small>Roll</small><b>${sum(T.dice)}</b></div>`}`
  if(role==='host'){
   let count=T.players.length
   let seats=T.players.map((x,i)=>{
-   let active=group()?!x.ready:i===T.turn
+   let active=group()?!x.ready:!T.groupEnd&&i===T.turn
    let side=count===4?['north','east','south','west'][i]:count===3?['north','east','west'][i]:['north','south'][i]
-   let state=group()?x.ready?'Ready':'Choosing':x.done?'Done':active?'Up now':''
+   let state=group()?x.done?'Done':x.ready?'Ready':'Choosing':x.done?'Done':active?'Up now':''
    return `<div class="seat ${count<=4?side:''} ${active?'active':''} ${x.done?'finished':''}">
     <div class=caption><strong>${esc(x.name)}</strong><span>${state?state+' · ':''}${sum(x.open)} open${x.scores.length?' · '+sum(x.scores)+' total':''}</span></div>
-    <div class=rack>${range(10).map(n=>`<b data-tile="${n}" class="${!x.open.includes(n)?'down':active&&T.pick.includes(n)?'picked':''}">${n}</b>`).join('')}</div></div>`
+    <div class=rack>${range(T.size).map(n=>`<b data-tile="${n}" class="${!x.open.includes(n)?'down':active&&T.pick.includes(n)?'picked':''}">${n}</b>`).join('')}</div></div>`
   })
-  let centre=`<div class=felt><small>Round ${T.round} / ${T.rounds}</small><h2>${group()?'Group roll':esc(p.name)}</h2>
+  let centre=`<div class=felt><small>Round ${T.round} / ${T.rounds}</small><h2>${group()||T.groupEnd?'Group roll':esc(p.name)}</h2>
     <div class=playbar>${dice}</div><div class=tip>${over?T.reason+' · ':''}${tip}</div></div>`
   let mid=Math.ceil(count/2)
   let layout=count<=4?seats.join('')+centre:`<div class=bank>${seats.slice(0,mid).join('')}</div>${centre}<div class=bank>${seats.slice(mid).join('')}</div>`
@@ -1708,16 +1733,16 @@ function render(){
   return
  }
  let self=role==='phone'?T.players[playerIndex]:p,open=self.open||T.open
- let tiles=range(10).map(n=>{
+ let tiles=range(T.size).map(n=>{
   let down=!open.includes(n)
   return `<button class="tile ${down?'shut':''} ${down&&oldOpen.includes(n)?'flip':''}" data-n="${n}" aria-label="Tile ${n}${down?', closed':''}" onclick="choose(${n})">${n}</button>`
  }).join('')
  oldOpen=open
- if(group()&&!mine())tip='Tiles closed · '+tip
+ if(group()&&!mine())tip=(self.done?'Round over for you · ':'Tiles closed · ')+tip
  if(rolling&&mine())tip='Roll both dice'
- let scorebar=T.players.map((x,i)=>`<div class="${group()?!x.ready:i===T.turn?'current':''}"><span>${esc(x.name)}</span><b>${group()?x.ready?'Ready':'…':x.scores.length?sum(x.scores):'–'}</b></div>`).join('')
+ let scorebar=T.players.map((x,i)=>`<div class="${group()?!x.ready:!T.groupEnd&&i===T.turn?'current':''}"><span>${esc(x.name)}</span><b>${group()?x.done?'Done':x.ready?'Ready':'…':x.scores.length?sum(x.scores):'–'}</b></div>`).join('')
  show(`<div class=arena><div><small>Round ${T.round} / ${T.rounds} · ${esc(self.name)} · ${sum(open)} points open</small><h2 class=yellow>${headline}</h2></div>
- <div id=tiles class=tiles style="--n:10">${tiles}</div>
+ <div id=tiles class=tiles style="--n:${T.size}">${tiles}</div>
  <div class=playbar>${dice}${controls()}</div>
  <div class=tip ${choosing()&&mine()?'id=selection':''}>${tip}</div>
  <div class=rankbox><small>${group()?'Group roll':'Total scores'}</small>${scorebar}</div></div>`)
@@ -1738,6 +1763,7 @@ async function host(last){
    let data=(await F.get(path('hands/'+uid+'/boxBackup'))).val()
    if(!data){remember('host',null);throw Error('This room is closed.')}
    G=JSON.parse(data)
+   if(G.phase==='lobby')G.size=12
    // Earlier versions only retained the current seat's board.
    if(!['lobby','final'].includes(G.phase)&&!G.players[0].open){
     G.players.forEach((p,i)=>Object.assign(p,{open:i===G.turn?G.open:i<G.turn?[]:range(10),ready:true,done:p.scores.length>=G.round}))
@@ -1795,4 +1821,5 @@ async function enter(room,name,returning=false){
 setInterval(tick,200)
 home()
 </script></body></html>
+
 
